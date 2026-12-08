@@ -1,55 +1,289 @@
-Streaming Map Demo
-==================
+# CSWUnity
 
-<B>A Saab Dynamics demo of the Streaming Binary Data Architecture</B>
+CSWUnity is the Unity-based viewer and Presentation realization of the
+[Common Synthetic World (CSW)](https://saab.ghe.com/saab/CSW) architecture. It
+combines Unity runtime components with the managed CSW SceneManager and the
+managed/native GizmoSDK dependency graph.
 
-This is a generic streaming API for 3D engines (Unity,Unreal...) that allows fast streaming updates of huge 3D datasets located in cloud, from disc or procedural.
+## Purpose
 
-This GIT repository will allow you to take a look at a Unity demo, written by the Open Saab Development community using the GizmoSDK code base from Saab Dynamics, Training & Simulation. Take a look at https://youtu.be/m2NsE8NBrB0
+CSW is an engine-independent architecture for representing and operating a
+shared synthetic world. CSWUnity is one engine-specific part of that
+architecture: it realizes the CSW Presentation capability in Unity, in
+parallel with the CSWUnreal viewer for Unreal Engine.
 
-The open source and open documentation in here are to be considered as LGPL code and can be used in your own projects.
+The purpose of CSWUnity is to present terrain and geospatial content, dynamic
+entities, and environmental state as a synthetic representation of the world.
+The wider CSW architecture covers concepts such as vegetation, weather, wind,
+water, controlled time, and time of day. Their availability in CSWUnity
+depends on the feature modules and platform capabilities included in a given
+configuration.
 
-The binaries are licensed by Saab Dynamics. If you are interested in using this for commercial purposes, please contact 
+![CSW synthetic-world map in CSWUnity](README_IMAGES/01_CSWUnity_Synthetic_World.jpg)
 
-anders.moden@saabgroup.com
+*Example of a CSW synthetic-world map presentation in CSWUnity (Unity).*
 
+## Naming and migration
 
+The reusable Unity package is `com.saab.csw` in the `com.saab.csw` folder.
+The existing implementation and example-project paths retain the established
+**Map Streamer** and `com.saab.map-streamer` names for compatibility.
 
+Three names are used (REQ-CSW-TERM-001):
 
-Setup
-=====
+- **StreamingMap** is the CSW technology of streaming maps, which provides the
+  synthetic world with map data.
+- **`CSW.Unity.StreamingMap`** is the API through which CSWUnity exposes
+  StreamingMap in Unity (REQ-CSWU-PKG-010).
+- **CSWUnity** is the project that encapsulates everything: the `com.saab.csw`
+  package with the StreamingMap API, the other Unity classes, utilities, tests,
+  the example project, and the documentation.
 
-To run, open the Install_Gizmo.sln under directory 'vs17\Install_Gizmo' and select 'debug/release for each x64/ARM64 etc' solution and build. Select only one configration at a time and build this for all platforms. This will fetch nuget packages for all components and update the Assets/Plugin folder with correct binaries. The solution can deploy both Debug and Release versions to be used in development. Only one "deploy" version at a time should be used. Dont mix both Debug and Release versions. To clear the plugin folder, run the script 'cleanup_plugins.bat' that will clean the Assets/Plugin folder. Use VS2019 to build the InstallPackages or use VS2017 and install support for .NET Core 3.1 
-Dont use ARM and ARM64 builds in parallell or rename and configure dlls properly so Unity can select the right ones.
+StreamingMap replaces the earlier working name **CSW Map Streamer**
+(`csw-map-streamer`). The transition is incremental: new documentation and
+components use the StreamingMap name, while the example-project path
+`projects/com.saab.map-streamer` remains unchanged until a separately planned
+migration. The streaming component is `CSW.Unity.MapControl`.
 
-You could also simply just run the corresponding .bat script (build_x64, build_x64_d, etc..) and every thing will be setup correctly.
+In code, the folder and the namespace carry the CSW name. Code that uses the
+CSW SceneManager is in `com.saab.csw/Runtime/CSW.Unity.StreamingMap` and the
+`CSW.Unity.StreamingMap` namespace, in the subfolders `Commands`,
+`Coordinates`, `Diagnostics`, `Scene`, `Interop`, and `Modules`, and its tests
+are in the `StreamingMap` test folders. The GizmoSDK-to-Unity builders and
+managers are in `com.saab.csw/Runtime/CSW.Unity/Builders` and the `CSW.Unity`
+namespace, and all tests are in `CSW.Unity.Tests`. The assemblies are
+`CSW.Unity`, `CSW.Unity.StreamingMap.Interop`, `CSW.Unity.Tests`,
+`CSW.Unity.Tests.PlayMode`, `CSW.Unity.Demo`, and `CSW.Unity.Demo.Editor`.
 
+The target naming is set by REQ-CSW-API-001, REQ-CSW-API-005 to
+REQ-CSW-API-007, REQ-CSWU-PKG-008, and REQ-CSWU-PKG-010: the StreamingMap API
+is `CSW.Unity.StreamingMap.<ClassName>` in
+`com.saab.csw/Runtime/CSW.Unity.StreamingMap`; engine-independent CSW classes are
+`CSW.<ClassName>`, such as `CSW.Camera`; every other class coupled to Unity
+is `CSW.Unity.<ClassName>` in `com.saab.csw/Runtime/CSW.Unity`, and the Unity
+realization of a generic class keeps its simple name, such as `CSW.Unity.Window`
+for `CSW.Window`; C# code specific to Unreal, if any, is `CSW.Unreal.<ClassName>`;
+engine-independent utilities are `CSW.Utility.<ClassName>` in
+`com.saab.csw/Runtime/CSW.Utility`; broader libraries are in `CSW.Foundation`
+or `CSW.<LibName>`, and in `CSW.Unity.Foundation` or `CSW.Unity.<LibName>` when
+they bind to the Unity API. Every namespace with a specific coupling to Unity
+begins with `CSW.Unity`. `GfxCaps` has
+been moved to `CSW.Utility` and `TextureUtility` to `CSW.Unity`;
+`CSW.Unity.Conversion` replaces `UnityGizmoExtensions` and the axis mapping of
+`SceneCoordinateContext.Axes`. The former `Saab.Foundation.Unity.MapStreamer` namespaces have
+moved to `CSW.Unity.StreamingMap` and `CSW.Unity`, and the former
+`Saab.Unity.Initializer` is replaced by `CSW.Unity.Platform` and its default
+component `CSW.Unity.PlatformComponent`.
 
-Running the demo
-================
-Open the unity project found under the under directory 'projects\com.saab.map-streamer' and Press the "play" button in the Unity editor. 
+The repository contains:
 
-<b>keybinds:</b>
-* WASD to move around
-* space, ctrl move up and down
-* Arrow keys to rotate the view
-* shift increase speed of movement
+- the reusable `com.saab.csw` Unity package;
+- a Unity example and validation project;
+- locked CSW/GizmoSDK dependency staging;
+- runtime and editor tests;
+- architecture, requirements, and integration documentation; and
+- CDW installation guides.
 
-<b><u>Note Win64 only right now</u></b>
-Good Luck !
+## Setup baseline
 
+The current Windows setup baseline is:
 
-Technology Info
-===============
+| Component | Version or target |
+| --- | --- |
+| Unity project | `6000.3.5f2` |
+| CSW managed package | `CSW.SceneManager` `1.1.1.1` |
+| GizmoSDK packages | `2.12.347.1` |
+| Native target | Windows x64 Release |
+| Staging tool | .NET 8-compatible SDK |
 
-The demo is based on a 3D scenegraph written in native C++ that manages the logistics for loading/unloading data, LOD levels and transitions between LOD depending on what data is currently loaded. It uses up to 16 parallel threads to load data from multiple URL based datasources dynamically.
-The demo uses a large double precision coordinate system and a ROI (Region Of Interest) subsystem that translates HUGE coordinates into local islands of single precision data. 
+Exact NuGet versions and content hashes are committed in
+[`build/nuget-staging/packages.lock.json`](build/nuget-staging/packages.lock.json).
 
-The system handles geocentric coordinate systems as well as flat UTM and other conic projections and provides a uniform WGS84 API to control all objects and queries.
+## Quick start
 
-The SceneGraph API also allows a fast intersector query to be performed to find ground features and clamp object to the ground.
+1. Clone the repository.
+2. Open PowerShell in the repository root.
+3. Double-click the Windows setup:
 
-The demo shows an example of SBD maps (Streaming Binary Data) that are quad or octree based spatial data in 3D. The format allows very large databases (entire globe) to be divided on multiple servers and that can have details down to (mm) in resolution.
+   ```bat
+   setup.bat
+   ```
 
-![Screenshot](https://gizmosdk.blob.core.windows.net/maps/stock/thumb.png)
-_[A screenshot showing how feature/height data can be used to present trees with accurate position and height]_  
+4. Add `projects\com.saab.map-streamer` to Unity Hub.
+5. Open the project with the Unity version specified in
+   `ProjectSettings\ProjectVersion.txt`.
+6. Open `Assets\Scenes\ExampleScene.unity` and enter Play mode.
+
+The example project already references the generated local package:
+
+```text
+artifacts\unity-packages\com.saab.csw.dependencies
+```
+
+Run the staging command before opening Unity after a fresh clone or after
+changing dependency versions.
+
+The setup launcher restores the locked dependency graph, generates the Unity
+package, and verifies every owned file:
+
+| Shell | Setup |
+| --- | --- |
+| Windows | Double-click `setup.bat` |
+| Git Bash on Windows | Run `./setup.sh` |
+
+The current dependency profile supports Windows x64. `setup.sh` therefore
+rejects Linux and macOS until complete platform profiles are available.
+
+Packages come from the Saab feeds declared in the root
+[`nuget.config`](nuget.config); store your feed credentials in your user
+NuGet configuration. To stage CSW and GizmoSDK packages you built and published
+locally, pass `--local` (drop folder argument, `%CSW_LOCAL_NUGETS%` or
+`C:\dev_nugets`):
+
+```bat
+setup.bat --local
+```
+
+The highest CSW version in the drop is selected and GizmoSDK follows the CSW
+package dependencies. The committed lock file is not modified. See
+[Stage NuGet dependencies for Unity](docs/howto/stage-nuget-dependencies.md).
+
+The equivalent direct .NET commands remain available for build agents and
+cross-platform development:
+
+```powershell
+dotnet run --project tools\CSWUnity.NuGetStager -- stage
+dotnet run --project tools\CSWUnity.NuGetStager -- verify
+dotnet run --project tools\CSWUnity.NuGetStager -- clean
+```
+
+## Dependency staging
+
+`tools\CSWUnity.NuGetStager` is the only supported dependency-installation
+path. It replaces the previous Visual Studio installer and DLL-copy scripts.
+
+The stager:
+
+- restores an exact locked NuGet graph, or a local drop with `--local`;
+- lets NuGet resolve the transitive package closure;
+- rejects mixed CSW or GizmoSDK versions in the resolved graph;
+- materializes assets for each enabled runtime identifier;
+- validates required managed assemblies and native libraries;
+- verifies native processor architecture;
+- places assets in a generated UPM package;
+- generates deterministic Unity `PluginImporter` metadata;
+- records installed, disabled, and unavailable platforms; and
+- owns and verifies every generated file by SHA-256.
+
+The generated package currently contains:
+
+### Managed assemblies
+
+- `SceneManager.dll`
+- `GizmoBase.dll`
+- `Gizmo3D.dll`
+- `GizmoDistribution.dll`
+- `Coordinate.dll`
+
+### Windows x64 native libraries
+
+- CSW SceneManager and bridge libraries;
+- GizmoSDK Base, Graph, Image, Database, System, Distribution, and Coordinate
+  libraries; and
+- the corresponding native bridge libraries.
+
+To remove only tool-owned generated output, run:
+
+```powershell
+dotnet run --project tools\CSWUnity.NuGetStager -- clean
+```
+
+The tool refuses to replace or clean an output containing modified or unowned
+files.
+
+## Platform profiles
+
+Platform selection is declared in
+[`build/nuget-staging/staging.json`](build/nuget-staging/staging.json).
+
+| Platform | Current status | Reason |
+| --- | --- | --- |
+| Windows x64 | Installed and verified | Complete CSW and GizmoSDK NuGet closure |
+| Android ARMv7 | Disabled | Complete CSW native closure is not published |
+| Android ARM64 | Disabled | Complete CSW native closure is not published |
+| Linux x64 | Disabled | GizmoSDK package family and complete CSW closure must be selected |
+| Linux ARM64 | Disabled | GizmoSDK package family and complete CSW closure must be selected |
+| macOS ARM64 | Disabled | Current NuGet coverage is incomplete |
+| iOS ARM64 | Disabled | No complete NuGet/static-link consumption model is published |
+
+An enabled required platform fails staging if any package or native asset is
+missing. Missing dependencies are never silently skipped.
+
+The effective supported set is the intersection of:
+
+1. platforms enabled by the staging profile;
+2. complete CSW package assets;
+3. complete GizmoSDK package assets; and
+4. Unity-supported build targets.
+
+The generated `supported-platforms.json` records the result for each build.
+
+## Validation
+
+Run the staging-tool tests with:
+
+```powershell
+dotnet test tools\CSWUnity.NuGetStager.Tests\CSWUnity.NuGetStager.Tests.csproj --configuration Release
+```
+
+The Windows baseline has also been validated by:
+
+- importing the generated package in Unity on Windows x64;
+- confirming that Unity recognizes all 15 native plugins; and
+- successfully initializing and uninitializing `GizmoBase`, `Gizmo3D`,
+  `GizmoDistribution`, `Coordinate`, and `CSW.Platform`.
+
+## Repository layout
+
+```text
+build\nuget-staging\                 Locked dependency project and profile
+nuget.config                         CSW/GizmoSDK package sources and mapping
+com.saab.csw\                        Reusable Unity package
+docs\                                Requirements, designs, and how-to guides
+projects\com.saab.map-streamer\      Unity example and validation project
+tools\CSWUnity.NuGetStager\          NuGet-to-UPM staging tool
+tools\CSWUnity.NuGetStager.Tests\    Staging-tool tests
+tutorial\howto\                      CDW installation and demo guides
+artifacts\                            Generated local output; not committed
+```
+
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Stage NuGet dependencies for Unity](docs/howto/stage-nuget-dependencies.md)
+- [Integrate CSWUnity into a host project](docs/howto/integrate-into-host-project.md)
+- [Removed legacy architecture](docs/design/current-architecture.md)
+- [Next-generation architecture](docs/design/next-generation-architecture.md)
+- [CDW installation](tutorial/howto/CDW_Installation.md)
+- [CDW Map Streamer demo](tutorial/howto/CDW_map_streamer_DEMO.md)
+
+## Demo controls
+
+| Key | Action |
+| --- | --- |
+| `W`, `A`, `S`, `D` | Move |
+| `Space`, `Ctrl` | Move vertically |
+| Arrow keys | Rotate |
+| `Shift` | Increase movement speed |
+
+To fly the camera over the map without input, see *Run the Demo Flight* in the
+[CDW Map Streamer demo](tutorial/howto/CDW_map_streamer_DEMO.md).
+
+## Licensing and contact
+
+The open source code and documentation in this repository are provided under
+the repository's applicable LGPL terms. Saab-provided native binaries have
+separate licensing terms.
+
+For commercial use and licensing questions, contact:
+`anders.moden@saabgroup.com`.
