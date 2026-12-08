@@ -3,6 +3,7 @@
   "profile": "phase-1-windows-x64",
   "outputDirectory": "../../artifacts/unity-packages/com.saab.csw.dependencies",
   "workDirectory": "../../artifacts/nuget-staging",
+  "localDirectory": "../../artifacts/nuget-local",
   "unityPackage": {
     "name": "com.saab.csw.dependencies",
     "version": "0.1.0",
@@ -21,7 +22,19 @@
         "Gizmo3D.dll",
         "GizmoBase.dll",
         "GizmoDistribution.dll",
+        "Navigation.dll",
         "SceneManager.dll"
+      ],
+      "versionCohorts": [
+        {
+          "name": "CSW",
+          "driver": true,
+          "packages": [ "CSW.*", "csw*" ]
+        },
+        {
+          "name": "GizmoSDK",
+          "packages": [ "Gizmo*", "gz*", "Coordinate" ]
+        }
       ]
     }
   ],
@@ -38,6 +51,8 @@
       "nativeDestination": "Runtime/Plugins/Windows/x86_64",
       "nativePeMachine": "Amd64",
       "requiredNativeLibraries": [
+        "cswNavigation64.dll",
+        "cswNavigationBridge.dll",
         "cswSceneManager64.dll",
         "cswSceneManagerBridge.dll",
         "gzBase64.dll",

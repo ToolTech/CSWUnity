@@ -134,6 +134,20 @@ package, and verifies every owned file:
 The current dependency profile supports Windows x64. `setup.sh` therefore
 rejects Linux and macOS until complete platform profiles are available.
 
+Packages come from the Saab feeds declared in the root
+[`nuget.config`](nuget.config); store your feed credentials in your user
+NuGet configuration. To stage CSW and GizmoSDK packages you built and published
+locally, pass `--local` (drop folder argument, `%CSW_LOCAL_NUGETS%` or
+`C:\dev_nugets`):
+
+```bat
+setup.bat --local
+```
+
+The highest CSW version in the drop is selected and GizmoSDK follows the CSW
+package dependencies. The committed lock file is not modified. See
+[Stage NuGet dependencies for Unity](docs/howto/stage-nuget-dependencies.md).
+
 The equivalent direct .NET commands remain available for build agents and
 cross-platform development:
 
@@ -150,8 +164,9 @@ path. It replaces the previous Visual Studio installer and DLL-copy scripts.
 
 The stager:
 
-- restores an exact locked NuGet graph;
+- restores an exact locked NuGet graph, or a local drop with `--local`;
 - lets NuGet resolve the transitive package closure;
+- rejects mixed CSW or GizmoSDK versions in the resolved graph;
 - materializes assets for each enabled runtime identifier;
 - validates required managed assemblies and native libraries;
 - verifies native processor architecture;
@@ -232,6 +247,7 @@ The Windows baseline has also been validated by:
 
 ```text
 build\nuget-staging\                 Locked dependency project and profile
+nuget.config                         CSW/GizmoSDK package sources and mapping
 com.saab.csw\                        Reusable Unity package
 docs\                                Requirements, designs, and how-to guides
 projects\com.saab.map-streamer\      Unity example and validation project

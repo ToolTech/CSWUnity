@@ -19,8 +19,8 @@ if ! command -v dotnet >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "[1/2] Staging locked CSW and GizmoSDK dependencies..."
-dotnet run --project "tools/CSWUnity.NuGetStager/CSWUnity.NuGetStager.csproj" --configuration Release -- stage
+echo "[1/2] Staging CSW and GizmoSDK dependencies..."
+dotnet run --project "tools/CSWUnity.NuGetStager/CSWUnity.NuGetStager.csproj" --configuration Release -- stage "$@"
 
 echo
 echo "[2/2] Verifying the generated Unity dependency package..."

@@ -22,6 +22,7 @@
 //
 // Who Date   Description
 // AMO 261022 Created file (5.0.1)
+// AMO 261207 Added local NuGet drop staging and version cohorts (5.0.1)
 //
 //******************************************************************************
 
@@ -44,7 +45,21 @@ internal static class Program
             }
 
             StagingConfiguration configuration = StagingConfiguration.Load(options.ConfigurationPath);
-            StagingService service = new(configuration);
+            string? localDropDirectory = null;
+
+            if (options.UseLocalDrop)
+            {
+                if (options.Command != "stage")
+                    throw new StagingException("--local is only supported by the stage command.");
+
+                localDropDirectory = LocalPackageDrop.ResolveDirectory(
+                    options.LocalDropDirectory,
+                    Environment.GetEnvironmentVariable(LocalPackageDrop.DirectoryVariable));
+                Console.WriteLine($"Using local NuGet drop: {localDropDirectory}");
+                Console.WriteLine();
+            }
+
+            StagingService service = new(configuration, localDropDirectory);
 
             switch (options.Command)
             {
@@ -120,11 +135,19 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine("Usage:");
         Console.WriteLine("  dotnet run --project tools\\CSWUnity.NuGetStager -- <stage|verify|clean> [--config <path>]");
+        Console.WriteLine("  dotnet run --project tools\\CSWUnity.NuGetStager -- stage --local [<drop directory>]");
         Console.WriteLine();
         Console.WriteLine($"Default configuration: {DefaultConfigurationPath}");
+        Console.WriteLine(
+            $"Local drop directory:  argument, then %{LocalPackageDrop.DirectoryVariable}%, then {LocalPackageDrop.DefaultDirectory}");
     }
 
-    private sealed record CommandLineOptions(string Command, string ConfigurationPath, bool ShowHelp)
+    internal sealed record CommandLineOptions(
+        string Command,
+        string ConfigurationPath,
+        bool ShowHelp,
+        bool UseLocalDrop = false,
+        string? LocalDropDirectory = null)
     {
         public static CommandLineOptions Parse(string[] args)
         {
@@ -133,19 +156,34 @@ internal static class Program
 
             string command = args[0].ToLowerInvariant();
             string configurationPath = DefaultConfigurationPath;
+            bool useLocalDrop = false;
+            string? localDropDirectory = null;
 
             for (int index = 1; index < args.Length; index++)
             {
-                if (args[index] != "--config")
-                    throw new StagingException($"Unknown argument '{args[index]}'.");
+                switch (args[index])
+                {
+                    case "--config":
+                        if (++index >= args.Length)
+                            throw new StagingException("Missing path after --config.");
 
-                if (++index >= args.Length)
-                    throw new StagingException("Missing path after --config.");
+                        configurationPath = args[index];
+                        break;
 
-                configurationPath = args[index];
+                    case "--local":
+                        useLocalDrop = true;
+
+                        if (index + 1 < args.Length && !args[index + 1].StartsWith("--", StringComparison.Ordinal))
+                            localDropDirectory = args[++index];
+
+                        break;
+
+                    default:
+                        throw new StagingException($"Unknown argument '{args[index]}'.");
+                }
             }
 
-            return new CommandLineOptions(command, configurationPath, false);
+            return new CommandLineOptions(command, configurationPath, false, useLocalDrop, localDropDirectory);
         }
     }
 }

@@ -31,58 +31,103 @@ Exact package versions and hashes are recorded in
 
 - A .NET 8-compatible SDK.
 - The .NET Framework 4.8 targeting pack for the locked `net48` dependency project.
-- Access to the GizmoSDK package feed and the local CSW package pair below.
+- Read access to the Saab CSW/GizmoSDK package feeds, or a local drop folder
+  containing the complete package closure (see below).
 - Unity 6000 or later for package validation.
 
 The repository's NuGet credentials remain user- or build-agent-owned. They are
-not stored in the staging configuration.
+not stored in the repository or the staging configuration.
 
-## Restore the local package pair
+## Package sources
 
-The current SceneManager output contract requires these local, unpublished
-packages from the native SceneManager build:
+The repository root `nuget.config` defines the sources used by `setup.bat`,
+`setup.sh` and the stager:
 
-```text
-CSW.SceneManager.1.1.1.1-prepare.20261105.1.nupkg
-cswSceneManager.1.1.1.1-prepare.20261105.1.nupkg
+| Source key | Feed | Packages |
+| --- | --- | --- |
+| `saab-ghe` | `https://nuget.saab.ghe.com/saab/index.json` | `CSW.*`, `csw*`, `Gizmo*`, `gz*`, `Coordinate` |
+| `SAAB SW` | Azure DevOps `SAAB_SW` feed | `CSW.*`, `csw*`, `Gizmo*`, `gz*`, `Coordinate` |
+| `nuget.org` | `https://api.nuget.org/v3/index.json` | everything else |
+
+Package source mapping guarantees that CSW and GizmoSDK packages are never
+taken from nuget.org. Feed-mode restore runs with `--ignore-failed-sources`,
+so one unreachable or unauthenticated Saab feed does not fail the restore when
+the other feed, or the global package cache, supplies the locked packages. The
+lock file's content hashes still have to match.
+
+Store credentials per user under the same source keys, for example in
+`%APPDATA%\NuGet\NuGet.Config`:
+
+```xml
+<packageSourceCredentials>
+  <saab-ghe>
+    <add key="Username" value="<GHE user>" />
+    <add key="ClearTextPassword" value="<PAT with read:packages>" />
+  </saab-ghe>
+</packageSourceCredentials>
 ```
 
-Obtain both packages from the native build owner and place them in an accessible
-local NuGet feed. The assembly/file version remains `1.1.1.1`; that version alone
-does not identify the new command contract. Do not fall back to the stable
-`1.1.1.1` packages or mix a managed assembly, native library, bridge, or headers
-from different builds. Native consumers must rebuild against the matching
-headers because the `UpdateNode` layout has changed.
+For `SAAB SW`, the Azure Artifacts credential provider can be used instead.
+Do not commit credentials to the repository `nuget.config`.
 
+## Versions are driven by CSW
+
+`GizmoDependencies.csproj` pins the CSW packages and `GizmoDistribution`
+exactly. GizmoSDK is selected transitively by the CSW packages, so a CSW
+release defines the GizmoSDK version. `GizmoDistribution` is not a CSW
+dependency and is pinned to that same GizmoSDK version.
+
+`staging.json` declares two version cohorts for the dependency set:
+
+- `CSW` (`CSW.*`, `csw*`), the driver cohort; and
+- `GizmoSDK` (`Gizmo*`, `gz*`, `Coordinate`).
+
+After every restore the stager reads `project.assets.json` and fails if a
+cohort resolved to more than one version. The selected versions are shown in
+the platform report, for example
+`Windows x64 - 5 managed, 15 native (CSW 1.1.1.1-..., GizmoSDK 2.12.350.1-...)`.
+
+The current baseline packages
+`CSW.SceneManager.1.1.1.1-prepare.20261105.1.nupkg` and
+`cswSceneManager.1.1.1.1-prepare.20261105.1.nupkg` keep assembly/file version
+`1.1.1.1`, which alone does not identify the new command contract. Do not fall
+back to the stable `1.1.1.1` packages or mix a managed assembly, native
+library, bridge or headers from different builds; native consumers must
+rebuild against the matching headers because the `UpdateNode` layout changed.
 This pair also corrects callback registration lifetime across platform
-reinitialization. Garbage collection of a previous platform lifetime must not
-disconnect the next session's command output. Reliable stop/restart in one
-process therefore requires this corrected pair, not just the new output types.
+reinitialization, which reliable stop/restart in one process requires.
 
-Before staging on a machine without the packages cached, restore the locked
-graph explicitly. Replace both feed placeholders with accessible directories
-or URLs:
+## Stage from a local drop
 
-```powershell
-$cswFeed = '<local CSW package feed>'
-$gizmoFeed = '<GizmoSDK package feed>'
+A developer who builds CSW and GizmoSDK locally can stage directly from the
+folder written by `publish_nuget_local`, without editing the project or the
+committed lock file:
 
-dotnet restore build\nuget-staging\GizmoDependencies.csproj --runtime win-x64 --locked-mode `
-    --source $cswFeed --source $gizmoFeed
+```bat
+setup.bat --local
+setup.bat --local D:\my_nugets
 ```
 
-Passing `--source` overrides the configured source list, so include every feed
-needed by the locked graph. In particular, the SDK source must supply
-`GizmoDistribution` and `gzDistribution` `2.12.350.1-prepare.20261105.1`: a feed prepared only for
-native SceneManager consumers can omit these retained Unity dependencies.
-An existing package cache can hide an incomplete source list. If one local
-feed contains all 13 locked packages, a single `--source` is sufficient.
+The drop folder is the argument, otherwise `%CSW_LOCAL_NUGETS%`, otherwise
+`C:\dev_nugets` (`~/dev_nugets` on other hosts). The stager then:
 
-This restore populates the standard NuGet package cache used by the stager.
-Then run `setup.bat` as described below. Neither the setup launcher nor the
-stager has a feed-selection option; do not pass `--source` to them. No
-machine-specific feed path or credentials need to be committed.
+1. selects the highest version present in the drop for **all** direct CSW
+   package references (for example `CSW.SceneManager` and its native pair);
+2. reads the GizmoSDK dependency versions declared by those CSW packages and
+   fails if they differ;
+3. requires `GizmoDistribution` at that GizmoSDK version in the drop;
+4. writes a generated project, a `nuget.config` whose only source is the drop,
+   and a private package cache below `artifacts\nuget-local`, all recreated on
+   every run, so rebuilt packages with an unchanged version are never served
+   from a stale cache;
+5. restores with `--force-evaluate`, writing its lock file only below
+   `artifacts\nuget-local`; and
+6. stages, verifies and checks the version cohorts as in feed mode.
 
+The generated ownership manifest's profile records the drop folder. The
+complete package closure must be in the drop; local mode does not fall back to
+the Saab feeds. Run `setup.bat` without arguments to return to the committed
+baseline.
 ## Stage the package
 
 From the repository root, run:
@@ -94,14 +139,15 @@ setup.bat
 The command:
 
 1. restores the locked dependency graph for `win-x64`;
-2. materializes package assets through an SDK-style dependency project;
-3. requires the CSW package's `Platform=x64` contract;
-4. distinguishes managed and native PE files;
-5. verifies every required managed assembly and native library;
-6. verifies that native binaries use the AMD64 machine type;
-7. generates deterministic Unity `.meta` files;
-8. writes a platform capability report; and
-9. publishes the generated package to:
+2. checks that the CSW and GizmoSDK version cohorts each resolved to one version;
+3. materializes package assets through an SDK-style dependency project;
+4. requires the CSW package's `Platform=x64` contract;
+5. distinguishes managed and native PE files;
+6. verifies every required managed assembly and native library;
+7. verifies that native binaries use the AMD64 machine type;
+8. generates deterministic Unity `.meta` files;
+9. writes a platform capability report; and
+10. publishes the generated package to:
 
 ```text
 artifacts\unity-packages\com.saab.csw.dependencies
@@ -191,15 +237,17 @@ import rules are implemented and verified.
 
 ## Update package versions
 
-1. Change the exact versions in
-   `build\nuget-staging\GizmoDependencies.csproj`.
+1. Change the exact CSW versions in
+   `build\nuget-staging\GizmoDependencies.csproj`, and set `GizmoDistribution`
+   to the GizmoSDK version those CSW packages depend on.
 2. Regenerate the lock file:
 
    ```powershell
    dotnet restore build\nuget-staging\GizmoDependencies.csproj --runtime win-x64 --force-evaluate
    ```
 
-3. Review `packages.lock.json` and confirm one compatible CSW/GizmoSDK graph.
+3. Review `packages.lock.json` and confirm one compatible CSW/GizmoSDK graph;
+   the stager's cohort check rejects mixed versions.
 4. Run the stager tests.
 5. Stage and verify the Unity package.
 6. Run a Unity import and platform-initialization smoke test before declaring a
@@ -213,7 +261,10 @@ an existing package version or replace individual generated DLLs.
 ## Local same-version debug builds
 
 A producer may intentionally rebuild the same package IDs and versions during
-local debugging. These bytes are not the immutable phase-1 release baseline,
+local debugging. For ordinary local development, use `setup.bat --local`
+(see [Stage from a local drop](#stage-from-a-local-drop)), which always uses an
+empty private cache. The manual procedure below is for frozen debug cohorts that
+need their own reviewed lock file. These bytes are not the immutable phase-1 release baseline,
 even when their assembly versions are unchanged. A normal restore can reuse
 older bytes from the global NuGet cache.
 

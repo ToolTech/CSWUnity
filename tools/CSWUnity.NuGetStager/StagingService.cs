@@ -22,6 +22,7 @@
 //
 // Who Date   Description
 // AMO 261022 Created file (5.0.1)
+// AMO 261207 Added local NuGet drop staging and version cohorts (5.0.1)
 //
 //******************************************************************************
 
@@ -60,15 +61,25 @@ internal sealed class StagingService
     };
 
     private readonly StagingConfiguration _configuration;
+    private readonly string? _localDropDirectory;
+    private readonly Dictionary<string, LocalRestorePlan> _localPlans = new(StringComparer.OrdinalIgnoreCase);
 
-    public StagingService(StagingConfiguration configuration)
+    public StagingService(StagingConfiguration configuration, string? localDropDirectory = null)
     {
         _configuration = configuration;
+        _localDropDirectory = localDropDirectory;
     }
+
+    public string Profile => _localDropDirectory is null
+        ? _configuration.Profile
+        : $"{_configuration.Profile} [local drop: {_localDropDirectory}]";
 
     public async Task<StageResult> StageAsync()
     {
         Directory.CreateDirectory(_configuration.WorkDirectoryPath);
+
+        if (_localDropDirectory is not null)
+            PrepareLocalRestore();
 
         string runRoot = Path.Combine(
             _configuration.WorkDirectoryPath,
@@ -142,16 +153,17 @@ internal sealed class StagingService
                     platform.Required,
                     platform.RuntimeIdentifier,
                     PlatformStatus.Installed,
-                    $"{assets.ManagedAssemblies.Count} managed, {assets.NativeLibraries.Count} native"));
+                    $"{assets.ManagedAssemblies.Count} managed, {assets.NativeLibraries.Count} native"
+                    + (assets.Versions.Length > 0 ? $" ({assets.Versions})" : string.Empty)));
             }
 
             if (!reports.Any(report => report.Status == PlatformStatus.Installed))
                 throw new StagingException("No configured platform could be staged.");
 
             writer.WritePackageJson(_configuration.UnityPackage);
-            writer.WritePlatformReport(_configuration.Profile, reports);
+            writer.WritePlatformReport(Profile, reports);
             writer.WriteFolderMetas();
-            writer.WriteOwnershipManifest(_configuration.Profile, reports);
+            writer.WriteOwnershipManifest(Profile, reports);
 
             _ = VerifyDirectory(packageRoot);
             PublishPackage(packageRoot, _configuration.OutputDirectoryPath);
@@ -194,20 +206,53 @@ internal sealed class StagingService
 
         Directory.CreateDirectory(platformRoot);
 
-        await ProcessRunner.RunAsync(
-            "dotnet",
-            [
-                "restore",
-                projectPath,
-                "--locked-mode",
-                "--runtime",
-                platform.RuntimeIdentifier,
-                "--property:BaseIntermediateOutputPath=" + intermediateDirectory,
-                "--property:RestorePackagesWithLockFile=true",
-                "--nologo"
-            ],
-            _configuration.ConfigurationDirectory,
-            $"NuGet restore for {platform.DisplayName}");
+        LocalRestorePlan? localPlan = _localPlans.GetValueOrDefault(dependencySet.Id);
+
+        if (localPlan is null)
+        {
+            await ProcessRunner.RunAsync(
+                "dotnet",
+                [
+                    "restore",
+                    projectPath,
+                    "--locked-mode",
+                    "--ignore-failed-sources",
+                    "--runtime",
+                    platform.RuntimeIdentifier,
+                    "--property:BaseIntermediateOutputPath=" + intermediateDirectory,
+                    "--property:RestorePackagesWithLockFile=true",
+                    "--nologo"
+                ],
+                _configuration.ConfigurationDirectory,
+                $"NuGet restore for {platform.DisplayName}");
+        }
+        else
+        {
+            projectPath = localPlan.ProjectPath;
+
+            await ProcessRunner.RunAsync(
+                "dotnet",
+                [
+                    "restore",
+                    projectPath,
+                    "--force-evaluate",
+                    "--configfile",
+                    localPlan.NuGetConfigPath,
+                    "--packages",
+                    localPlan.PackagesDirectory,
+                    "--runtime",
+                    platform.RuntimeIdentifier,
+                    "--property:BaseIntermediateOutputPath=" + intermediateDirectory,
+                    "--property:RestorePackagesWithLockFile=true",
+                    "--nologo"
+                ],
+                _configuration.ConfigurationDirectory,
+                $"local-drop NuGet restore for {platform.DisplayName}");
+        }
+
+        string versions = LocalPackageDrop.CheckCohorts(
+            Path.Combine(intermediateDirectory, "project.assets.json"),
+            dependencySet);
 
         await ProcessRunner.RunAsync(
             "dotnet",
@@ -276,7 +321,39 @@ internal sealed class StagingService
             platform.DisplayName,
             "native library");
 
-        return new PlatformAssets(managedAssemblies, nativeLibraries);
+        return new PlatformAssets(managedAssemblies, nativeLibraries, versions);
+    }
+
+    private void PrepareLocalRestore()
+    {
+        string localRoot = _configuration.LocalDirectoryPath;
+        PathSafety.ValidateGeneratedDirectory(localRoot, "localDirectory");
+
+        if (Directory.Exists(localRoot))
+            Directory.Delete(localRoot, true);
+
+        string packagesDirectory = Path.Combine(localRoot, "packages");
+        string nugetConfigPath = Path.Combine(localRoot, "nuget.config");
+        LocalPackageDrop.WriteNuGetConfig(nugetConfigPath, _localDropDirectory!);
+
+        IEnumerable<string> dependencySetIds = _configuration.Platforms
+            .Where(platform => platform.Enabled && !string.IsNullOrWhiteSpace(platform.DependencySet))
+            .Select(platform => platform.DependencySet)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string dependencySetId in dependencySetIds)
+        {
+            DependencySetConfiguration dependencySet = _configuration.GetDependencySet(dependencySetId);
+            string sourceProject = _configuration.ResolvePath(dependencySet.Project);
+            LocalDropSelection selection = LocalPackageDrop.Select(
+                _localDropDirectory!,
+                dependencySet,
+                LocalPackageDrop.ReadPackageReferences(sourceProject));
+            string projectPath = Path.Combine(localRoot, dependencySet.Id, Path.GetFileName(sourceProject));
+
+            LocalPackageDrop.WriteProject(sourceProject, projectPath, selection.Versions);
+            _localPlans[dependencySet.Id] = new LocalRestorePlan(projectPath, nugetConfigPath, packagesDirectory, selection);
+        }
     }
 
     private static void ValidateRequiredFiles(
@@ -422,5 +499,6 @@ internal sealed class StagingService
 
     private sealed record PlatformAssets(
         IReadOnlyCollection<string> ManagedAssemblies,
-        IReadOnlyCollection<string> NativeLibraries);
+        IReadOnlyCollection<string> NativeLibraries,
+        string Versions);
 }

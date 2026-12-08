@@ -22,6 +22,7 @@
 //
 // Who Date   Description
 // AMO 261022 Created file (5.0.1)
+// AMO 261207 Added local NuGet drop staging and version cohorts (5.0.1)
 //
 //******************************************************************************
 
@@ -42,6 +43,7 @@ internal sealed class StagingConfiguration
     public string Profile { get; init; } = string.Empty;
     public string OutputDirectory { get; init; } = string.Empty;
     public string WorkDirectory { get; init; } = string.Empty;
+    public string LocalDirectory { get; init; } = string.Empty;
     public UnityPackageConfiguration UnityPackage { get; init; } = new();
     public List<DependencySetConfiguration> DependencySets { get; init; } = [];
     public List<PlatformConfiguration> Platforms { get; init; } = [];
@@ -54,6 +56,11 @@ internal sealed class StagingConfiguration
 
     [JsonIgnore]
     public string WorkDirectoryPath => ResolvePath(WorkDirectory);
+
+    [JsonIgnore]
+    public string LocalDirectoryPath => string.IsNullOrWhiteSpace(LocalDirectory)
+        ? Path.Combine(Path.GetDirectoryName(WorkDirectoryPath) ?? WorkDirectoryPath, "nuget-local")
+        : ResolvePath(LocalDirectory);
 
     public static StagingConfiguration Load(string path)
     {
@@ -113,6 +120,14 @@ internal sealed class StagingConfiguration
 
         if (PathComparer.Equals(OutputDirectoryPath, WorkDirectoryPath))
             throw new StagingException("outputDirectory and workDirectory must be different.");
+
+        PathSafety.ValidateGeneratedDirectory(LocalDirectoryPath, "localDirectory");
+
+        if (PathComparer.Equals(LocalDirectoryPath, OutputDirectoryPath)
+            || PathComparer.Equals(LocalDirectoryPath, WorkDirectoryPath))
+        {
+            throw new StagingException("localDirectory must differ from outputDirectory and workDirectory.");
+        }
 
         UnityPackage.Validate();
 
@@ -199,6 +214,7 @@ internal sealed class DependencySetConfiguration
     public string Project { get; init; } = string.Empty;
     public string AnchorAssembly { get; init; } = string.Empty;
     public List<string> RequiredManagedAssemblies { get; init; } = [];
+    public List<VersionCohortConfiguration> VersionCohorts { get; init; } = [];
 
     public void Validate()
     {
@@ -210,6 +226,67 @@ internal sealed class DependencySetConfiguration
 
         if (RequiredManagedAssemblies.Count == 0)
             throw new StagingException($"Dependency set '{Id}' has no requiredManagedAssemblies.");
+
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (VersionCohortConfiguration cohort in VersionCohorts)
+        {
+            cohort.Validate(Id);
+
+            if (!names.Add(cohort.Name))
+                throw new StagingException($"Dependency set '{Id}' has duplicate version cohort '{cohort.Name}'.");
+        }
+
+        if (VersionCohorts.Count(cohort => cohort.Driver) > 1)
+            throw new StagingException($"Dependency set '{Id}' has more than one driver version cohort.");
+    }
+
+    public VersionCohortConfiguration? FindCohort(string packageId)
+    {
+        return VersionCohorts.FirstOrDefault(cohort => cohort.Matches(packageId));
+    }
+}
+
+/// <summary>
+/// A family of packages that must resolve to exactly one version. The driver cohort selects
+/// the version in local-drop mode; the other cohorts follow its package dependencies.
+/// </summary>
+internal sealed class VersionCohortConfiguration
+{
+    public string Name { get; init; } = string.Empty;
+    public bool Driver { get; init; }
+    public List<string> Packages { get; init; } = [];
+
+    public void Validate(string dependencySetId)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+            throw new StagingException($"Dependency set '{dependencySetId}' has a version cohort without a name.");
+
+        if (Packages.Count == 0)
+            throw new StagingException($"Version cohort '{Name}' has no package patterns.");
+
+        foreach (string pattern in Packages)
+        {
+            int wildcard = string.IsNullOrWhiteSpace(pattern) ? -1 : pattern.IndexOf('*');
+
+            if (string.IsNullOrWhiteSpace(pattern) || (wildcard >= 0 && wildcard != pattern.Length - 1))
+                throw new StagingException($"Version cohort '{Name}' has invalid pattern '{pattern}'. Only a trailing '*' is supported.");
+        }
+    }
+
+    public bool Matches(string packageId)
+    {
+        foreach (string pattern in Packages)
+        {
+            bool matched = pattern.EndsWith('*')
+                ? packageId.StartsWith(pattern[..^1], StringComparison.OrdinalIgnoreCase)
+                : string.Equals(packageId, pattern, StringComparison.OrdinalIgnoreCase);
+
+            if (matched)
+                return true;
+        }
+
+        return false;
     }
 }
 

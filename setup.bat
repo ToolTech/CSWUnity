@@ -10,8 +10,8 @@ if errorlevel 1 (
     goto :failed
 )
 
-echo [1/2] Staging locked CSW and GizmoSDK dependencies...
-dotnet run --project "tools\CSWUnity.NuGetStager\CSWUnity.NuGetStager.csproj" --configuration Release -- stage
+echo [1/2] Staging CSW and GizmoSDK dependencies...
+dotnet run --project "tools\CSWUnity.NuGetStager\CSWUnity.NuGetStager.csproj" --configuration Release -- stage %*
 if errorlevel 1 goto :failed
 
 echo.
