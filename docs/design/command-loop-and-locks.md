@@ -102,7 +102,7 @@ också viktig för det fortlöpande utbytet av laddarresultat.
 
 ```mermaid
 flowchart TD
-    T0["UpdateFlightInput om aktiverad<br/>Camera.Sample om pose finns"]
+    T0["NavigationControl.Update om aktiverad<br/>Camera.Sample om pose finns"]
     T1["MapSession.Tick<br/>kontrollera session, tråd och generation"]
     B{"Påbörjad frame, eller<br/>kommando- och tidsbudget kvar?"}
     Q{"Aktuell buffert eller<br/>TryDequeue från inbox?"}

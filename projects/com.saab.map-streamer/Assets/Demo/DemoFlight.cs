@@ -18,6 +18,7 @@
 // AMO	261104	Moved to namespace CSW.Unity.Demo.	(2.12.327)
 // AMO	261104	Converts through CSW.Unity.Conversion.	(2.12.327)
 // AMO	261104	Flies the camera of CSW.Unity.MapControl and disables its CSW.Unity.FlightInput.	(2.12.327)
+// AMO	261207	Disables the CSW.Unity.NavigationControl that replaces FlightInput.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -33,7 +34,7 @@ namespace CSW.Unity.Demo
 	/// <summary>Flies the camera of the map control in a figure eight around the map origin at a constant ground speed.</summary>
 	/// <remarks>
 	/// The -csw-demo command-line argument adds the flight to the map control in the first scene, and the -csw-demo-*
-	/// arguments override the fields when the flight starts. The flight disables the CSW.Unity.FlightInput of the
+	/// arguments override the fields when the flight starts. The flight disables the CSW.Unity.NavigationControl of the
 	/// map control and holds the start view for a few seconds after the first committed frame. Esc quits a player.
 	/// </remarks>
 	[DefaultExecutionOrder(-3000)]
@@ -95,8 +96,8 @@ namespace CSW.Unity.Demo
 			if (!(Speed >= 0) || !(HalfWidth > 0))
 				throw new ArgumentException("The demo flight speed must not be negative and its half width must be positive.");
 			_control = GetComponent<MapControl>();
-			if (TryGetComponent<FlightInput>(out var input))
-				input.enabled = false;
+			if (TryGetComponent<NavigationControl>(out var navigation))
+				navigation.enabled = false;
 			_control.Settings.InfiniteFarPlane = InfiniteFarPlane;
 			// The default quality level of a player has no VSync, and the flight moves smoothly at one frame per
 			// vertical blank. The Editor keeps the VSync setting of its Game view.
@@ -115,7 +116,7 @@ namespace CSW.Unity.Demo
 
 		private void Update()
 		{
-			if (Input.GetKeyDown(KeyCode.Escape))
+			if (UnityEngine.Input.GetKeyDown(KeyCode.Escape))
 				Application.Quit();
 			if (!_control || _control.State == MapControlState.Stopped)
 				return;

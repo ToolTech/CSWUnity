@@ -25,6 +25,7 @@
 // AMO	261104	Sends diagnostics through CSW.Unity.Platform.SendMessage at their message level.	(2.12.327)
 // AMO	261104	Renamed from MapManager to the internal CSW.Unity.StreamingMap.MapSession of CSW.Unity.MapControl.	(2.12.327)
 // AMO	261105	Prepared new meshes on the CSW loader threads by default.	(2.12.327)
+// AMO	261207	Created surface queries of the current native session for CSW.Navigation.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -88,6 +89,14 @@ namespace CSW.Unity.StreamingMap
 			_scene = scene ?? throw new ArgumentNullException(nameof(scene));
 			_builders = builders ?? throw new ArgumentNullException(nameof(builders));
 			_loaders = loaders;
+		}
+
+		/// <summary>Creates a surface query of the current map's native session; null when no session runs.</summary>
+		/// <remarks>The caller owns the query and releases it before or when the map changes.</remarks>
+		public CSW.SurfaceQuery CreateSurfaceQuery()
+		{
+			_scene.RequireMainThread();
+			return _session != null && State != MapControlState.Faulted ? _session.CreateSurfaceQuery() : null;
 		}
 
 		/// <summary>Stops and drains the previous session before starting a new map generation.</summary>

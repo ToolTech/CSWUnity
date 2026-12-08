@@ -229,7 +229,7 @@ CSWUnity is the project that encapsulates the Unity realization: the
 project, and the documentation. The current implementation of the StreamingMap
 API is in the `CSW.Unity.StreamingMap` namespace, with the internal
 `MapSession`, and the builders, factories, `CSW.Unity.Camera`,
-`CSW.Unity.MapControl`, and `CSW.Unity.FlightInput` are in `CSW.Unity`; the
+`CSW.Unity.MapControl`, and `CSW.Unity.NavigationControl` are in `CSW.Unity`; the
 classes that REQ-CSWU-PKG-013 to REQ-CSWU-PKG-016 and REQ-CSWU-MM-001 place in
 `CSW.Unity` shall be migrated to their target names. `MapStreamerHost` shall be
 removed: its platform startup moves to `CSW.Unity.Platform` and its streaming

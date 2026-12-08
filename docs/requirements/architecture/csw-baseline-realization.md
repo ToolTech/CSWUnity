@@ -139,9 +139,9 @@ map (stopped, loading, running, or faulted), the URL of the loaded map, the
 error that faulted it, and the number of completed frames, and it raises
 events on the Unity main thread for each committed frame and for each failure.
 Moving the camera from user input is not part of `CSW.Unity.MapControl`: the
-separate component `CSW.Unity.FlightInput` moves `MapControl.Camera` from the
-keyboard until the realizations of `CSW.Input` (REQ-CSW-API-014) and
-`CSW.MotionModel` (REQ-CSW-API-015) replace it.
+separate component `CSW.Unity.NavigationControl` moves `MapControl.Camera`
+through the `CSW.Navigator` of `CSW.Navigation`, which realizes `CSW.Input`
+(REQ-CSW-API-014) and `CSW.MotionModel` (REQ-CSW-API-015).
 
 ### REQ-CSWU-OE-001: Object and Event realization
 

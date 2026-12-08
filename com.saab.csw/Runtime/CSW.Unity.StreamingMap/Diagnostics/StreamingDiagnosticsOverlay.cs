@@ -20,6 +20,7 @@
  * AMO	261028	Removed legacy SceneManager discovery; the host assigns the provider.	(2.12.327)
  * AMO	261104	Moved to namespace CSW.Unity.StreamingMap.	(2.12.327)
  * AMO	261104	Names CSW.Unity.MapControl as the provider owner.	(2.12.327)
+ * AMO	261207	Reads keys through UnityEngine.Input because CSW.Input shadows it.	(2.12.327)
  */
 
 using System;
@@ -132,17 +133,17 @@ namespace CSW.Unity.StreamingMap
             ObserveExternalReset();
             SampleFrame(Time.unscaledDeltaTime);
 
-            if (Input.GetKeyDown(KeyCode.F1))
+            if (UnityEngine.Input.GetKeyDown(KeyCode.F1))
             {
                 _visible = !_visible;
                 if (_visible)
                     RefreshContent();
             }
 
-            if (_visible && Input.GetKeyDown(KeyCode.F2))
+            if (_visible && UnityEngine.Input.GetKeyDown(KeyCode.F2))
                 ResetMeasurements();
 
-            if (_visible && Input.GetKeyDown(KeyCode.F3))
+            if (_visible && UnityEngine.Input.GetKeyDown(KeyCode.F3))
                 ToggleVSync();
 
             var now = Time.realtimeSinceStartupAsDouble;

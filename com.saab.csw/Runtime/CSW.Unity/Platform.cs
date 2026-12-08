@@ -57,8 +57,9 @@ namespace CSW.Unity
 	{
 		private const int TracerStartUpdate = 10;
 		private const int MonitorInterval = 30;
-		// GZ_MESSAGE_ENCODING_NO_TRANSLATE | GZ_MESSAGE_ENCODING_NO_FORMAT: the text is sent as is.
-		private const MessageLevel PlainText = (MessageLevel)0x0600;
+		// GZ_MESSAGE_ENCODING_NO_TRANSLATE. The bridge always passes the text as the argument of a fixed
+		// "%s" format, so NO_FORMAT would print that format instead of the text.
+		private const MessageLevel PlainText = (MessageLevel)0x0200;
 
 		/// <summary>Sender of the diagnostic messages of CSWUnity.</summary>
 		internal const string MessageSender = "CSW.Unity";

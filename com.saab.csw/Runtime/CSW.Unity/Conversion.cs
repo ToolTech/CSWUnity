@@ -16,6 +16,7 @@
 //
 // AMO	180607	Created file as UnityGizmoExtensions.	(2.9.1)
 // AMO	261104	Renamed to CSW.Unity.Conversion with the axis mapping of GizmoUnityAxisMapping and the COORD-046 names.	(2.12.327)
+// AMO	261207	Added the QuaternionD orientation conversions of CSW.Navigation.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -116,6 +117,23 @@ namespace CSW.Unity
 				heading * Mathf.Rad2Deg,
 				pitch * Mathf.Rad2Deg,
 				-roll * Mathf.Rad2Deg);
+		}
+
+		/// <summary>Returns the Unity rotation of a GizmoSDK orientation quaternion, narrowed to float last.</summary>
+		/// <remarks>
+		/// Both quaternions are Hamilton quaternions of column-vector rotations. The rotation R maps as M R M, which
+		/// keeps w and the Z component and negates the X and Y components. A GizmoSDK camera orientation, which looks
+		/// along -Z, becomes the Unity camera rotation that looks in the same direction.
+		/// </remarks>
+		public static Quaternion ToUnityRotation(QuaternionD orientation)
+		{
+			return new Quaternion((float)-orientation.x, (float)-orientation.y, (float)orientation.z, (float)orientation.w);
+		}
+
+		/// <summary>Returns the GizmoSDK orientation quaternion of a Unity rotation; the inverse of ToUnityRotation.</summary>
+		public static QuaternionD ToGizmoOrientation(Quaternion rotation)
+		{
+			return new QuaternionD(rotation.w, -(double)rotation.x, -(double)rotation.y, rotation.z);
 		}
 
 		/// <summary>Returns the Unity matrix M A M of a GizmoSDK matrix A, with M the Z negation.</summary>

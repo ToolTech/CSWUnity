@@ -21,6 +21,7 @@
 // AMO	261104	Moved to namespace CSW.Unity.StreamingMap.	(2.12.327)
 // AMO	261104	Uses CSW.Unity.CameraFrame.	(2.12.327)
 // AMO	261105	Prepared meshes on the loader threads through the SceneManager PrepareReference delegate.	(2.12.327)
+// AMO	261207	Created SceneManager surface queries for CSW.Navigation.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -242,6 +243,15 @@ namespace CSW.Unity.StreamingMap
 				Dispose();
 				throw;
 			}
+		}
+
+		/// <summary>Creates a surface query answered by the native SceneManager's own query worker.</summary>
+		/// <remarks>The query holds the native manager until its last reference is released.</remarks>
+		internal CSW.SurfaceQuery CreateSurfaceQuery()
+		{
+			if (_disposed)
+				throw new ObjectDisposedException(nameof(SceneManagerSession));
+			return _manager.CreateSurfaceQuery();
 		}
 
 		internal uint Submit(SceneCommand command)

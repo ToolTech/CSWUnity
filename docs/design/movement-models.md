@@ -249,8 +249,9 @@ Their last implementation is available at commit
 
 - `CameraBridge`, now `CSW.Unity.Camera`, replaced `CameraControlBase` as the
   SceneManager camera adapter.
-- Free flight is provided by the host's `FlightInput` through `CSW.Unity.Camera`
-  and moves to `FreeFlightModel`.
+- Free flight, formerly the interim `FlightInput`, is provided by
+  `CSW.Unity.NavigationControl` through `CSW.Unity.Camera` with the UFO model of
+  `CSW.Navigation`.
 - Direct input in the removed `CameraControl` and `CameraInputHandler` moves to
   input adapters.
 - Map pan, orbit, and zoom behavior of the removed `GeodeticCameraControl` is

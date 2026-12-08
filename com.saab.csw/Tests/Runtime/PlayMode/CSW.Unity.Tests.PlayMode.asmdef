@@ -13,7 +13,8 @@
         "Gizmo3D.dll",
         "GizmoBase.dll",
         "Coordinate.dll",
-        "SceneManager.dll"
+        "SceneManager.dll",
+        "Navigation.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [],

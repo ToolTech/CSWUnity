@@ -12,7 +12,7 @@ The legacy Unity-owned `SceneManager` lane was removed in 5.0; see
 | Concrete component | Phase 1 responsibility |
 | --- | --- |
 | `MapControl` | Explicit scene composition, platform references, camera and optional module injection |
-| `FlightInput` | Interim keyboard flight that moves `MapControl.Camera` |
+| `NavigationControl` | `CSW.Navigator` motion models and device input that move `MapControl.Camera` |
 | `MapSession` (internal) |  Native manager/receiver ownership, map lifecycle, input submission and refresh backpressure |
 | `SceneCommandInbox` | Ordered ownership transfer from the native callback, bounded normal ingress and explicit overload failure |
 | `SceneCommandPump` | Edit-locked capture, bounded main-thread realization and correlated frame completion |

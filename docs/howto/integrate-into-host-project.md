@@ -164,12 +164,19 @@ Do not add another ROI-top correction or floating-origin shift. Before the
 first reference arrives, only live rotation is applied; map replacement and
 clear discard the previous reference.
 
-The separate `CSW.Unity.FlightInput` component supplies basic WASD flight,
-Space/Left Control vertical movement, Shift speed boost and arrow-key rotation
-by moving `MapControl.Camera`; `ExampleScene` adds it next to `MapControl`.
-It is an interim input until the `CSW.Input` and `CSW.MotionModel`
-realizations replace it. For host-owned controls, omit or disable
-`FlightInput` and use the bridge on the main thread:
+The separate `CSW.Unity.NavigationControl` component moves `MapControl.Camera`
+with the motion models of `CSW.Navigation` (`Navigation.dll` and the native
+`cswNavigation` libraries, staged by `setup.bat`); `ExampleScene` adds it next
+to `MapControl`. `InitialModel` selects the model that is active when the map
+becomes ready: `UFO` (free flight), `FlyingCarpet` (flight that keeps its
+height above the ground) or `MapExplorer` (pan, orbit and zoom around the
+point under the cursor). F2 switches models and Home returns to the start
+pose. `NavigationControl.Navigator` exposes the `CSW.Navigator` for model
+selection, key bindings, fly-to and diagnostics. `InputSource` reads the
+device state; the default `CSW.Unity.InputManagerSource` uses the legacy Input
+Manager, and a host can assign its own `CSW.Unity.IInputSource`. Ground
+answers come from `MapControl.CreateSurfaceQuery`. For host-owned controls,
+omit or disable `NavigationControl` and use the bridge on the main thread:
 
 - `control.Camera.SetPose(globalPosition, unityRotation)` accepts a `Vec3D` in the
   configured native scene coordinate system and a Unity-basis `Quaternion`.

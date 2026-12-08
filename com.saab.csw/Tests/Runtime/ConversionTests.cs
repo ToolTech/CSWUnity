@@ -15,6 +15,7 @@
 // Who	Date	Description
 //
 // AMO	261104	Created file from the axis mapping test of SceneCommandTests.	(2.12.327)
+// AMO	261207	Tested the observer orientation conversions of CSW.Navigation.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -72,6 +73,25 @@ namespace CSW.Unity.Tests
 				Is.LessThan(0.02f));
 			Assert.That(Matrix4x4.Rotate(Conversion.ToUnityRotation(new Vec3(30, -20, 10))).determinant,
 				Is.EqualTo(1).Within(Tolerance));
+		}
+
+		[Test]
+		public void OrientationsMapTheGizmoCameraAxesToTheUnityCameraAxes()
+		{
+			var norm = System.Math.Sqrt(0.8 * 0.8 + 0.2 * 0.2 + 0.5 * 0.5 + 0.26 * 0.26);
+			var orientation = new QuaternionD(0.8 / norm, 0.2 / norm, -0.5 / norm, 0.26 / norm);
+			var rotation = Conversion.ToUnityRotation(orientation);
+			var forward = orientation * new Vec3D(0, 0, -1);
+			var up = orientation * new Vec3D(0, 1, 0);
+			Assert.That(Vector3.Distance(rotation * Vector3.forward, Conversion.ToUnityPosition(forward)), Is.LessThan(Tolerance),
+				"The Unity camera looks along +Z where the GizmoSDK camera looks along -Z.");
+			Assert.That(Vector3.Distance(rotation * Vector3.up, Conversion.ToUnityPosition(up)), Is.LessThan(Tolerance));
+
+			var back = Conversion.ToGizmoOrientation(rotation);
+			Assert.That(back.w, Is.EqualTo(orientation.w).Within(Tolerance));
+			Assert.That(back.x, Is.EqualTo(orientation.x).Within(Tolerance));
+			Assert.That(back.y, Is.EqualTo(orientation.y).Within(Tolerance));
+			Assert.That(back.z, Is.EqualTo(orientation.z).Within(Tolerance));
 		}
 
 		[Test]

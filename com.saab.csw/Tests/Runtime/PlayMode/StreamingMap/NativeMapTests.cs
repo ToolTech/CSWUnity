@@ -30,6 +30,7 @@
 // AMO	261104	Analyzes holes, frame and commit timing, GC and locked finalizers during fast full motion.	(2.12.327)
 // AMO	261105	Reported main-thread mesh builds, loader-thread mesh preparation and per-frame marker times in load bursts during fast full motion.	(2.12.327)
 // AMO	261105	Reported all profiler markers in load bursts when CSWUNITY_PROFILE_ALL_MARKERS is set.	(2.12.327)
+// AMO	261207	Tested CSW.Unity.NavigationControl, which replaces FlightInput, on the real map.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -47,6 +48,9 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
+using QuaternionD = GizmoSDK.GizmoBase.QuaternionD;
+using Vec3 = GizmoSDK.GizmoBase.Vec3;
+using Vec3D = GizmoSDK.GizmoBase.Vec3D;
 
 namespace CSW.Unity.Tests
 {
@@ -902,10 +906,11 @@ namespace CSW.Unity.Tests
 						.SelectMany(root => root.GetComponentsInChildren<MapControl>(true)).Single();
 					Assert.That(_control.Session, Is.Null, "Scene-load callbacks must be able to configure the map control before Start.");
 					_control.ReadConfiguration = false;
-							var input = _control.GetComponent<FlightInput>();
-							Assert.That(input, Is.Not.Null, "The example scene flies its map control with CSW.Unity.FlightInput.");
-							Assert.That(input.MapControl, Is.SameAs(_control));
-							input.enabled = false;
+							var navigation = _control.GetComponent<NavigationControl>();
+							Assert.That(navigation, Is.Not.Null, "The example scene moves its map camera with CSW.Unity.NavigationControl.");
+							Assert.That(navigation.MapControl, Is.SameAs(_control));
+							Assert.That(navigation.InitialModel, Is.EqualTo("UFO"));
+							navigation.enabled = false;
 							_camera = _control.ViewCamera;
 					Assert.That(_camera, Is.Not.Null);
 					_camera.targetTexture = _target;
@@ -1246,6 +1251,84 @@ namespace CSW.Unity.Tests
 			Assert.That(_control.Error, Is.Null);
 			Assert.That(foliage.Presentation, Is.Null);
 			Assert.That(shading.Presentation, Is.Null);
+		}
+
+		[UnityTest]
+		public IEnumerator NavigationControlFollowsTheMapFrameAndMovesTheCameraWithTheUfoModel()
+		{
+			var url = Environment.GetEnvironmentVariable("CSWUNITY_TEST_MAP");
+			if (string.IsNullOrWhiteSpace(url))
+				Assert.Inconclusive("Set CSWUNITY_TEST_MAP to run navigation acceptance.");
+			var navigation = _controlObject.AddComponent<NavigationControl>();
+			var input = new ScriptedInput();
+			navigation.InputSource = input;
+			Assert.That(navigation.MapControl, Is.SameAs(_control));
+			StartHost(url);
+			yield return WaitFor(() => _control.Session.CompletedFrames >= 3 && ActiveRenderers().Any() &&
+				navigation.IsAttached && input.Reads > 0, "navigation attach");
+			using (var model = navigation.Navigator.ActiveModel)
+				Assert.That(model.Name, Is.EqualTo("UFO"));
+
+			var camera = _control.Camera;
+			QuaternionD orientation;
+			Vec3D position, east, north, up;
+			using (var observer = navigation.Navigator.Observer)
+			{
+				observer.GetPose(out position, out orientation);
+				observer.GetENU(out east, out north, out up);
+			}
+			Assert.That((position - camera.GlobalPosition).Length(), Is.LessThan(1e-6),
+				"The navigator must write its observer position to the map camera.");
+			Assert.That(Quaternion.Angle(Conversion.ToUnityRotation(orientation), camera.Rotation), Is.LessThan(0.01f));
+			var basis = _control.Coordinates.Orientation(camera.GlobalPosition);
+			AssertSameDirection(east, basis.GetCol(0), "east");
+			AssertSameDirection(north, basis.GetCol(1), "north");
+			AssertSameDirection(up, basis.GetCol(2), "up");
+
+			var start = camera.GlobalPosition;
+			var forward = orientation * new Vec3D(0, 0, -1);
+			input.HeldKey = CSW.Key.W;
+			var deadline = UnityEngine.Time.realtimeSinceStartupAsDouble + 1;
+			while (UnityEngine.Time.realtimeSinceStartupAsDouble < deadline)
+				yield return null;
+			input.HeldKey = null;
+			var moved = camera.GlobalPosition - start;
+			Assert.That(moved.Length(), Is.GreaterThan(1), "Holding W must move the UFO.");
+			Assert.That(Vec3D.Dot(moved, forward) / moved.Length(), Is.GreaterThan(0.5),
+				"Holding W must move the UFO forward.");
+
+			navigation.enabled = false;
+			Assert.That(navigation.Navigator, Is.Null);
+			Assert.That(navigation.IsAttached, Is.False);
+		}
+
+		private static void AssertSameDirection(Vec3D actual, Vec3 expected, string axis)
+		{
+			Assert.That(actual.x, Is.EqualTo(expected.x).Within(1e-5), axis);
+			Assert.That(actual.y, Is.EqualTo(expected.y).Within(1e-5), axis);
+			Assert.That(actual.z, Is.EqualTo(expected.z).Within(1e-5), axis);
+		}
+
+		private sealed class ScriptedInput : IInputSource
+		{
+			public CSW.Key? HeldKey;
+			public int Reads;
+
+			public void Read(UnityEngine.Camera view, ref CSW.InputState state)
+			{
+				state.Clear();
+				var rect = view.pixelRect;
+				state.ViewportWidth = (uint)rect.width;
+				state.ViewportHeight = (uint)rect.height;
+				InputManagerSource.ToViewState(ref state, rect, rect.center, Vector2.zero, 0);
+				if (HeldKey.HasValue)
+					state.SetKey(HeldKey.Value);
+				Reads++;
+			}
+
+			public void SetCursorHidden(bool hidden)
+			{
+			}
 		}
 
 		private void StartHost(string url)

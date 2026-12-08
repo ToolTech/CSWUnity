@@ -30,6 +30,7 @@
 // AMO	261104	Renamed from MapStreamerHost to CSW.Unity.MapControl, which owns the internal MapSession, reports its state and committed frames and moved the flight input to CSW.Unity.FlightInput.	(2.12.327)
 // AMO	261104	Documented the GizmoSDK expansion of %VARIABLE% and $(key) in the map URL.	(2.12.327)
 // AMO	261105	Applied the loader-thread mesh preparation setting to new sessions.	(2.12.327)
+// AMO	261207	Created surface queries of the current map for CSW.Navigation.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -270,6 +271,16 @@ namespace CSW.Unity
 		{
 			Session?.Clear();
 			Camera?.ResetPose();
+		}
+
+		/// <summary>Creates a surface query of the current map for CSW.Navigator; null when no map session runs.</summary>
+		/// <remarks>
+		/// The native SceneManager answers the query on its own worker, so the host never answers its requests.
+		/// The caller owns the query and releases it when Scene.Generation changes or the map control stops.
+		/// </remarks>
+		public CSW.SurfaceQuery CreateSurfaceQuery()
+		{
+			return _streaming && !_stopping ? Session?.CreateSurfaceQuery() : null;
 		}
 
 		private void Update()

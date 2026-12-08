@@ -38,7 +38,7 @@ completion evidence in [Milestones](milestones.md).
 | Type or fixture | File |
 | --- | --- |
 | `MapControl`, `MapControlState` | [MapControl.cs][host] |
-| `FlightInput` | [FlightInput.cs][flight] |
+| `NavigationControl` | [NavigationControl.cs][navigation] |
 | `MapSession` | [MapSession.cs][manager] |
 | `SceneCommandInbox`, `SceneManagerSession` | [SceneCommandInbox.cs][inbox] |
 | `SceneCommandPump` | [SceneCommandPump.cs][pump] |
@@ -95,7 +95,7 @@ are Planned.
 | [REQ-CSWU-SM-032][sm-032] | Partly realized | `SceneCommandPump.Capture` and `SceneCommandPump.Publish` handle `ErrorMessage` in buffer order; `MapSession.HandleError` faults for `FATAL` errors and for errors that reference the map request or the outstanding refresh, and logs other errors as warnings. `NativeMapTests.MissingMapFailsExplicitlyAndAStoppedControlCanBeStoppedAgain` | Superseded by REQ-CSWU-SM-040 (AD-CSWU-002). The reports carry the message, and warnings the reference ID, but not the native message level. |
 | [REQ-CSWU-SM-033][sm-033] | Planned | None | Milestone M3. The C# SceneManager lacks the ground-clamp and intersection commands. |
 | [REQ-CSWU-SM-034][sm-034] | Realized | `SceneManagerSession.Dispose` stops accepting, calls `Shutdown` without edit access, detaches and disposes the receiver and drains the queue under `NodeLock.WaitLockEdit`, and then disposes the SceneManager; `SceneCommandPump.Dispose`; `MapSession.Clear` releases the Unity realization afterwards; `MapControl.StopStreaming` releases the Coordinate platform before `CSW.Platform`; before it releases them, the last host that holds the CSW platform stops the dynamic loaders with `DynamicLoaderManager.StopManager` and waits for their loads in progress. `StaleGenerationCannotPublishAndShutdownIsIdempotent`, `CallbackReleaseFailureIsContainedAndEveryOwnedBufferIsRetried`, `NativeMapTests.RepeatedRealMapLifetimesDrainPendingOutputBeforeReloadAndRestart`, `NativeMapTests.MissingMapFailsExplicitlyAndAStoppedControlCanBeStoppedAgain` | Superseded by REQ-CSWU-SM-047 (AD-CSWU-005), which adds the loader stop that `MapControl.StopStreaming` performs. |
-| [REQ-CSWU-SM-035][sm-035] | Realized | API review of `MapStreamerHost` on 2026-10-29; the component is now `CSW.Unity.MapControl`, with the same script GUID. `NativeMapTests.RealMapRendersNavigatesLeavesScopeReturnsAndReloads`, `NativeMapTests.MissingMapFailsExplicitlyAndAStoppedControlCanBeStoppedAgain` | Superseded by REQ-CSWU-MM-001 and REQ-CSWU-PKG-013 (Pending). `MapStreamerHost` is removed: `CSW.Unity.MapControl` owns its streaming session through the internal `MapSession`, `CSW.Unity.FlightInput` its keyboard flight, and `CSW.Unity.Platform` its platform startup. |
+| [REQ-CSWU-SM-035][sm-035] | Realized | API review of `MapStreamerHost` on 2026-10-29; the component is now `CSW.Unity.MapControl`, with the same script GUID. `NativeMapTests.RealMapRendersNavigatesLeavesScopeReturnsAndReloads`, `NativeMapTests.MissingMapFailsExplicitlyAndAStoppedControlCanBeStoppedAgain` | Superseded by REQ-CSWU-MM-001 and REQ-CSWU-PKG-013 (Pending). `MapStreamerHost` is removed: `CSW.Unity.MapControl` owns its streaming session through the internal `MapSession`, `CSW.Unity.NavigationControl` its camera motion, and `CSW.Unity.Platform` its platform startup. |
 | [REQ-CSWU-SM-036][sm-036] | Realized | `SceneManagerSession` is the only caller of `AddSingleCommand` and `AddCommandBuffer` in the runtime; `Submit` and `SubmitFrame` throw `ObjectDisposedException` after disposal; `Dispose` returns at once when the session is already disposed. `ControlSubmissionDoesNotWaitForForeignSdkEditLock`, `FrameInputContainsExactlyOneOrderedValueOnlyRefreshBatch`, `OverflowFaultsExplicitlyAndReleasesRejectedAndRetainedBuffers`, `StaleGenerationCannotPublishAndShutdownIsIdempotent` | |
 | [REQ-CSWU-SM-037][sm-037] | Realized | API review of `SceneInstanceKey` on 2026-10-29. `IdentityPreservesFullPathAndNativeNode` | |
 | [REQ-CSWU-SM-038][sm-038] | Realized | API review of `GeometryBuilderBase` on 2026-10-29; `CSW.Unity.GeometryFactory`, selected through `CSW.Unity.Factory` by `SceneCommandPump.CaptureNode`, calls `CanBuild` under edit access, in list order, only for geometry with a non-zero effective mask, and faults when no builder accepts. `SceneResourceTests.ResourceCompatibilityIncludesUniformColorAndBuilderTemplate`, `SceneResourceTests.ZeroEffectiveMaskRetainsStructureWithoutBuildingOrFaulting` | The no-builder fault is verified by code review only. |
@@ -175,7 +175,7 @@ Both Accepted requirements are Realized.
 [owner-attention]: ../design/cswunreal-scenemanager-reference.md#owner-attention
 [host]: ../../com.saab.csw/Runtime/CSW.Unity/MapControl.cs
 [manager]: ../../com.saab.csw/Runtime/CSW.Unity.StreamingMap/MapSession.cs
-[flight]: ../../com.saab.csw/Runtime/CSW.Unity/FlightInput.cs
+[navigation]: ../../com.saab.csw/Runtime/CSW.Unity/NavigationControl.cs
 [inbox]: ../../com.saab.csw/Runtime/CSW.Unity.StreamingMap/Commands/SceneCommandInbox.cs
 [pump]: ../../com.saab.csw/Runtime/CSW.Unity.StreamingMap/Commands/SceneCommandPump.cs
 [scene]: ../../com.saab.csw/Runtime/CSW.Unity.StreamingMap/Scene/UnityScene.cs

@@ -261,8 +261,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   MapControl: {fileID: 44396067}
-  Speed: 100
-  TurnSpeed: 60
+  InitialModel: UFO
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
