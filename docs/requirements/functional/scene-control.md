@@ -104,7 +104,7 @@ the native GizmoSDK scene.
 ## Coordinate-system control
 
 The normative terms and conversion stages are defined in
-[Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md).
+[Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md).
 
 ### REQ-CSWU-COORD-001: Required coordinate modes
 
@@ -378,7 +378,7 @@ the following acceptance criteria hold:
 - [Scene Control Architecture requirements](../architecture/scene-control.md)
 - [Scene control and threaded realization](../../design/scene-control-and-threading.md)
 - [Next-generation architecture](../../design/next-generation-architecture.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Tester use cases](../use-cases/tester.md)
 - [Camera and movement use cases](../use-cases/camera.md)

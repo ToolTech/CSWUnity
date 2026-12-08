@@ -13,8 +13,8 @@ The requirements cover packaging and host integration, the command-driven
 streaming path through the C# CSW SceneManager, runtime initialization, scene
 control, streaming map input, rendering, movement models, external object
 integration, the synthetic world, and the CSWUnity realization of the CSW
-baseline. The directory also hosts the engine-neutral CSW baseline that all
-engine realizations share; see [Hosted CSW baseline](#hosted-csw-baseline).
+baseline. The engine-neutral CSW baseline that all engine realizations share
+is owned by the CSW repository; see [CSW baseline](#csw-baseline).
 
 ## Owner
 
@@ -35,15 +35,13 @@ through an explicit owner decision recorded according to the
 [requirements standard](standard.md). Implementation progress is recorded
 separately in [Implementation Status](implementation-status.md).
 
-### Hosted CSW baseline
+### CSW baseline
 
-The `generic/` folder hosts the engine-neutral CSW baseline that CSWUnity,
-CSWUnreal, and a standalone Gizmo3D realization share. Its owner is CSW (owner
-code `CSW`), whose repository has no requirements root yet. The hosted IDs use
-the forms `REQ-CSW-<AREA>-NNN` and
-`UC-CSW-NNN`. They keep the owner code `CSW`, so they do not change when the
-documents move to the CSW repository
-([OD-CSWU-006](architecture/next-generation-architecture.md#open-decisions)).
+The engine-neutral CSW baseline that CSWUnity, CSWUnreal, and other engine
+realizations share is owned by the CSW repository (owner code `CSW`) in
+[`doc/requirements/generic`](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md). It was hosted in
+this directory until 2026-12-08 and moved without changing its IDs
+(`REQ-CSW-<AREA>-NNN`, `UC-CSW-NNN`), which resolves OD-CSWU-006.
 
 Every engine realization presents the same CSW StreamingMap technology. The
 owner direction is therefore:
@@ -53,19 +51,30 @@ owner direction is therefore:
   to the data, camera control, map handling, and the other capabilities that
   shall behave the same in every engine.
 - Each engine realization owns only the requirements that are specific to its
-  engine: CSWUnity for Unity, CSWUnreal for Unreal Engine, and a standalone
-  Gizmo3D realization for Gizmo3D.
-- This repository owns only the Unity-specific `CSWU` requirements. It does not
-  host Unreal Engine or Gizmo3D requirements.
+  engine: CSWUnity for Unity, CSWUnreal for Unreal Engine.
+- This repository owns only the Unity-specific `CSWU` requirements.
 
 Many existing `CSWU` requirements are engine-neutral. They are being lifted to
 `REQ-CSW` requirements according to the ID policy; until an owner decision
-moves them, they remain valid `CSWU` requirements.
+moves them, they remain valid `CSWU` requirements. CSWUnity requirements
+reference the `REQ-CSW` requirements that they realize, for example in
+[CSW Baseline Realization](architecture/csw-baseline-realization.md).
 
-The hosted documents do not depend on CSWU IDs or CSWUnity documents. CSWUnity
-requirements reference the `REQ-CSW` requirements that they realize, for example
-in [CSW Baseline Realization](architecture/csw-baseline-realization.md). The CSW
-owner has no milestones yet, so every hosted item is `Unassigned`.
+### Engine integration levels
+
+CSW integrates engines in three levels
+([REQ-CSW-ARCH-004 to 010](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md)):
+
+| Level | Owner | CSWUnity role |
+| --- | --- | --- |
+| 1 World Control | CSW | Uses the engine-independent libraries, such as `CSW.Navigation` with `CSW.Observer`, `CSW.MotionModel`, `CSW.Input`, `CSW.Path`, `CSW.Navigator`, and `CSW.Player` |
+| 2 Engine Control | CSW | Implements the engine-neutral control of `CSW.Window`, `CSW.View`, rendering parameters, capabilities, lifecycle, and time |
+| 3 Engine Provider | CSWUnity | Is the Unity provider: `CSW.Unity.<Class>` realizes `CSW.<Class>` and is installed as the `com.saab.csw` package |
+
+Generic classes are named `CSW.<Class>` in managed code and `csw<Class>` in
+native code (REQ-CSW-API-001). CSWUnity and CSWUnreal realize the same level 2
+contract in the same phase and pass the same provider conformance suite
+(REQ-CSW-ARCH-010).
 
 ## Topics and Area Codes
 
@@ -214,9 +223,9 @@ without renumbering:
 | [Rendering Behavior](functional/rendering.md) | Behavior requirements of the Rendering area | Behavior | REQ-CSWU-RENDER-006, 008, 014, 016–017, 020 |
 | [Synthetic World Behavior](functional/synthetic-world.md) | Behavior requirements of the Synthetic World area | Behavior | REQ-CSWU-WORLD-002, 006; REQ-CSWU-TIME-003; REQ-CSWU-SENSOR-003 |
 | [CSW Baseline Realization Behavior](functional/csw-baseline-realization.md) | Behavior requirements of the CSW Baseline Realization area | Behavior | REQ-CSWU-SM-005–006 (superseded); REQ-CSWU-CV-001 |
-| [Generic CSW Baseline](generic/requirements.md) | Hosted engine-neutral CSW baseline: documentation, terminology, API levels, API naming, SceneManager mechanism, MapControl, world composition, rendering control, Camera and View, diagnostics, objects and events | Principle, Mechanism, Class, and Behavior | REQ-CSW-DOC-001; REQ-CSW-TERM-001; REQ-CSW-ARCH-001–003; REQ-CSW-API-001–016; REQ-CSW-SM-001–008; REQ-CSW-MM-001–002; REQ-CSW-WC-001–003; REQ-CSW-RC-001; REQ-CSW-CV-001–017; REQ-CSW-DIAG-001; REQ-CSW-OE-001; REQ-CSW-BASE-001 |
-| [Coordinate Nomenclature and Mapping](generic/coordinate-nomenclature.md) | Hosted engine-neutral coordinate terminology and mapping contract for all viewer realizations | Principle, Mechanism, and Behavior | REQ-CSW-COORD-001–046 |
-| [Generic CSW Baseline Use Cases](generic/use-cases.md) | Hosted engine-neutral CSW baseline use cases | Use cases | UC-CSW-001–023 |
+| [Generic CSW Baseline](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md) | Engine-neutral CSW baseline in the CSW repository: documentation, terminology, API levels, API naming, SceneManager mechanism, MapControl, world composition, rendering control, Camera and View, diagnostics, objects and events | Principle, Mechanism, Class, and Behavior | REQ-CSW-DOC-001; REQ-CSW-TERM-001; REQ-CSW-ARCH-001–003; REQ-CSW-API-001–016; REQ-CSW-SM-001–008; REQ-CSW-MM-001–002; REQ-CSW-WC-001–003; REQ-CSW-RC-001; REQ-CSW-CV-001–017; REQ-CSW-DIAG-001; REQ-CSW-OE-001; REQ-CSW-BASE-001 |
+| [Coordinate Nomenclature and Mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md) | Engine-neutral coordinate terminology, in the CSW repository, and mapping contract for all viewer realizations | Principle, Mechanism, and Behavior | REQ-CSW-COORD-001–046 |
+| [Generic CSW Baseline Use Cases](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md) | Engine-neutral CSW baseline use cases in the CSW repository | Use cases | UC-CSW-001–023 |
 | [Operator Use Cases](use-cases/operator.md) | Operator use cases | Use cases | UC-CSWU-001–006 |
 | [Programmer Use Cases](use-cases/programmer.md) | Programmer use cases | Use cases | UC-CSWU-007–012 |
 | [Tester Use Cases](use-cases/tester.md) | Tester use cases | Use cases | UC-CSWU-013–017 |
@@ -304,7 +313,7 @@ The host maps them to semantic CSWUnity operations.
 The core use cases use platform-independent spatial terminology shared by
 CSWUnity, CSWUnreal, and other viewer realizations. The complete definitions
 and conversion stages are specified in
-[Coordinate nomenclature and mapping](generic/coordinate-nomenclature.md).
+[Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md).
 
 ### Core domain catalogs
 
@@ -319,7 +328,7 @@ realizations. Platform-specific constraints are documented separately.
 - [Programmer use cases](use-cases/programmer.md)
 - [Tester use cases](use-cases/tester.md)
 - [Camera and movement use cases](use-cases/camera.md)
-- [Generic CSW baseline use cases](generic/use-cases.md) (hosted CSW baseline)
+- [Generic CSW baseline use cases](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md) (CSW repository)
 
 ### Traceability
 
@@ -384,29 +393,29 @@ realizations. Platform-specific constraints are documented separately.
 | [UC-CSWU-161](use-cases/camera.md#uc-cswu-161-preserve-pose-during-origin-rebasing) | Preserve pose during origin rebasing | `use-cases/camera.md` | M3 |
 | [UC-CSWU-162](use-cases/camera.md#uc-cswu-162-drive-scene-streaming) | Drive scene streaming | `use-cases/camera.md` | M3 |
 | [UC-CSWU-163](use-cases/camera.md#uc-cswu-163-observe-camera-state) | Observe camera state | `use-cases/camera.md` | M3 |
-| [UC-CSW-001](generic/use-cases.md#uc-csw-001-control-a-selected-3d-engine-through-csw) | Control a selected 3D engine through CSW | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-002](generic/use-cases.md#uc-csw-002-implement-functionality-in-an-engine) | Implement functionality in an engine | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-003](generic/use-cases.md#uc-csw-003-stream-scene-changes-into-an-engine) | Stream scene changes into an engine | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-004](generic/use-cases.md#uc-csw-004-request-and-poll-an-asynchronous-result) | Request and poll an asynchronous result | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-005](generic/use-cases.md#uc-csw-005-work-with-a-composed-map) | Work with a composed map | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-006](generic/use-cases.md#uc-csw-006-navigate-a-map) | Navigate a map | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-007](generic/use-cases.md#uc-csw-007-use-another-camera-for-a-view) | Use another Camera for a View | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-008](generic/use-cases.md#uc-csw-008-position-a-camera-across-coordinate-layers) | Position a Camera across coordinate layers | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-009](generic/use-cases.md#uc-csw-009-work-with-world-objects-and-events) | Work with world objects and events | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-010](generic/use-cases.md#uc-csw-010-place-an-observer-on-the-ground) | Place an Observer on the ground | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-011](generic/use-cases.md#uc-csw-011-follow-a-moving-object) | Follow a moving object | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-012](generic/use-cases.md#uc-csw-012-move-within-a-reference-frame) | Move within a Reference Frame | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-013](generic/use-cases.md#uc-csw-013-show-views-from-cameras-on-an-observer) | Show Views from Cameras on an Observer | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-014](generic/use-cases.md#uc-csw-014-control-an-observer-with-input-devices) | Control an Observer with input devices | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-015](generic/use-cases.md#uc-csw-015-fly-as-a-ufo) | Fly as a UFO | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-016](generic/use-cases.md#uc-csw-016-fly-on-a-flying-carpet) | Fly on a flying carpet | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-017](generic/use-cases.md#uc-csw-017-orbit-a-focus-object) | Orbit a focus object | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-018](generic/use-cases.md#uc-csw-018-set-up-an-observer) | Set up an Observer | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-019](generic/use-cases.md#uc-csw-019-specialize-an-observer-in-an-application-layer) | Specialize an Observer in an application layer | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-020](generic/use-cases.md#uc-csw-020-compose-the-synthetic-world-from-maps-and-models) | Compose the synthetic world from maps and models | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-021](generic/use-cases.md#uc-csw-021-populate-the-world-from-an-application-layer) | Populate the world from an application layer | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-022](generic/use-cases.md#uc-csw-022-control-rendering-from-external-code) | Control rendering from external code | `generic/use-cases.md` | Unassigned |
-| [UC-CSW-023](generic/use-cases.md#uc-csw-023-place-an-object-at-a-frame-position) | Place an object at a Frame Position | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-001](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-001-control-a-selected-3d-engine-through-csw) | Control a selected 3D engine through CSW | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-002](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-002-implement-functionality-in-an-engine) | Implement functionality in an engine | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-003](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-003-stream-scene-changes-into-an-engine) | Stream scene changes into an engine | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-004](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-004-request-and-poll-an-asynchronous-result) | Request and poll an asynchronous result | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-005](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-005-work-with-a-composed-map) | Work with a composed map | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-006](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-006-navigate-a-map) | Navigate a map | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-007](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-007-use-another-camera-for-a-view) | Use another Camera for a View | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-008](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-008-position-a-camera-across-coordinate-layers) | Position a Camera across coordinate layers | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-009](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-009-work-with-world-objects-and-events) | Work with world objects and events | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-010](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-010-place-an-observer-on-the-ground) | Place an Observer on the ground | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-011](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-011-follow-a-moving-object) | Follow a moving object | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-012](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-012-move-within-a-reference-frame) | Move within a Reference Frame | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-013](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-013-show-views-from-cameras-on-an-observer) | Show Views from Cameras on an Observer | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-014](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-014-control-an-observer-with-input-devices) | Control an Observer with input devices | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-015](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-015-fly-as-a-ufo) | Fly as a UFO | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-016](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-016-fly-on-a-flying-carpet) | Fly on a flying carpet | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-017](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-017-orbit-a-focus-object) | Orbit a focus object | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-018](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-018-set-up-an-observer) | Set up an Observer | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-019](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-019-specialize-an-observer-in-an-application-layer) | Specialize an Observer in an application layer | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-020](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-020-compose-the-synthetic-world-from-maps-and-models) | Compose the synthetic world from maps and models | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-021](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-021-populate-the-world-from-an-application-layer) | Populate the world from an application layer | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-022](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-022-control-rendering-from-external-code) | Control rendering from external code | `generic/use-cases.md` | Unassigned |
+| [UC-CSW-023](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md#uc-csw-023-place-an-object-at-a-frame-position) | Place an object at a Frame Position | `generic/use-cases.md` | Unassigned |
 
 ## Requirements Standard
 

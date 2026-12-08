@@ -261,7 +261,7 @@ verified when the following acceptance criteria hold:
 - [External Object Integration Behavior requirements](../functional/object-integration.md)
 - [External object architecture](../../design/object-integration.md)
 - [Scene control and threading](../../design/scene-control-and-threading.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Programmer use cases](../use-cases/programmer.md)
 - [Tester use cases](../use-cases/tester.md)

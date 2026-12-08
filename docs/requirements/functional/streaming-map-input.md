@@ -134,7 +134,7 @@ verified when the following acceptance criteria hold:
 - [Streaming Map Input Architecture requirements](../architecture/streaming-map-input.md)
 - [Streaming Map pipeline](../../design/streaming-map-pipeline.md)
 - [Next-generation architecture](../../design/next-generation-architecture.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Milestones](../milestones.md)
 - [Requirements index](../README.md)

@@ -67,7 +67,7 @@ order.
 CSWUnity shall route GizmoSDK and CSW SceneManager diagnostics to a configurable
 Unity logging adapter while preserving severity, source, and correlation
 information. As required by
-[REQ-CSW-DIAG-001](../generic/requirements.md#req-csw-diag-001-message-level),
+[REQ-CSW-DIAG-001](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-diag-001-message-level),
 CSWUnity code shall send its own diagnostics as GizmoSDK messages instead of
 writing to the Unity log directly, so that a message below the configured
 message level is never sent and never reaches the adapter.

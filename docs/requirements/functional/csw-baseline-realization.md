@@ -75,7 +75,7 @@ area as a whole is described in
 
 - [CSW Baseline Realization requirements](../architecture/csw-baseline-realization.md)
 - [CSW SceneManager Integration requirements](../architecture/csw-scenemanager-integration.md)
-- [Generic CSW baseline requirements](../generic/requirements.md)
-- [Generic CSW baseline use cases](../generic/use-cases.md)
+- [Generic CSW baseline requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md)
+- [Generic CSW baseline use cases](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md)
 - [Milestones](../milestones.md)
 - [Requirements index](../README.md)

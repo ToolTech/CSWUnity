@@ -105,7 +105,7 @@ for:
 - atomic Local 3D Frame rebasing.
 
 The terminology and conversion stages follow
-[Coordinate nomenclature and mapping](../requirements/generic/coordinate-nomenclature.md).
+[Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md).
 Global 3D Position and Local Origin Offset remain double precision.
 Origin subtraction occurs before conversion to single-precision Local 3D
 Position. The Unity mapping then names whether its result is a Transform Local

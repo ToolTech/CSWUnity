@@ -110,7 +110,7 @@ area as a whole is described in
 - [Movement Models requirements](../architecture/movement-models.md)
 - [Movement architecture](../../design/movement-models.md)
 - [Scene control](scene-control.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Programmer use cases](../use-cases/programmer.md)
 - [Camera and movement use cases](../use-cases/camera.md)

@@ -385,7 +385,7 @@ uses CSW. It replaces `Saab.Unity.Initializer` and the platform part of
 
 The static class `CSW.Unity.Conversion`, in the namespace `CSW.Unity` of
 REQ-CSWU-PKG-008, shall implement the engine step of the conversion naming of
-[REQ-CSW-COORD-046](../generic/coordinate-nomenclature.md#req-csw-coord-046-conversion-naming)
+[REQ-CSW-COORD-046](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md#req-csw-coord-046-conversion-naming)
 for Unity. It shall:
 
 - provide `ToUnity<Kind>` and `ToGizmo<Kind>` for `Position`, `Direction`,
@@ -983,7 +983,6 @@ unresolved open decision cannot become Accepted.
 | OD-CSWU-003 | Whether optional rendering features ship in one package or separate packages. | REQ-CSWU-PKG-005, REQ-CSWU-REAL-006 |
 | OD-CSWU-004 | The final managed payload representation and lease strategy at the C# SceneManager boundary. | REQ-CSWU-ARCH-007, REQ-CSWU-PERF-006 |
 | OD-CSWU-005 | Which geometry and texture preparation stages can run outside the Unity main thread on each supported Unity version. The Pending REQ-CSWU-SM-051 to REQ-CSWU-SM-053 prepare meshes on the SceneManager loader threads; texture preparation remains open. | REQ-CSWU-RENDER-010, REQ-CSWU-REAL-004, REQ-CSWU-SM-051, REQ-CSWU-SM-052, REQ-CSWU-SM-053 |
-| OD-CSWU-006 | Move the hosted CSW baseline in `generic/` to the requirements root of the CSW repository. Its IDs keep the owner code `CSW`, so they do not change when the documents move. | All `REQ-CSW` requirements and `UC-CSW` use cases |
 
 ## Resolved Decisions
 
@@ -991,6 +990,7 @@ The following open decisions are resolved. Their IDs are not reused.
 
 | ID | Decision needed | Resolution | Date | Affects |
 | --- | --- | --- | --- | --- |
+| OD-CSWU-006 | Move the hosted CSW baseline in `generic/` to the requirements root of the CSW repository. | Moved to `doc/requirements/generic` of the CSW repository with unchanged IDs; CSWUnity references it there. | 2026-12-08 | All `REQ-CSW` requirements and `UC-CSW` use cases |
 | OD-CSWU-007 | The session model for multiple maps, whether individual maps can be added and removed, and whether a correlated error for one map faults the session. | One session with an ordered map list, as in CSWUnreal. Maps are added and removed by submitting a changed map list. A map that SceneManager rejects is reported as a warning, and the other maps stay presented ([AD-CSWU-002](../README.md#acceptance-decisions)). | 2026-10-29 | REQ-CSWU-SM-039, REQ-CSWU-SM-040, REQ-CSWU-MAPCTRL-004 |
 | OD-CSWU-008 | The rendering state through which CSWUnity shows and hides occurrences: `Renderer.forceRenderingOff`, which is the cheapest to change but keeps a hidden renderer registered, so that it costs as much as a visible renderer when its transform changes, or `Renderer.enabled`, which costs more to change but unregisters a hidden renderer. Also whether CSWUnity deactivates the GameObject of an occurrence that stays deactivated before the occurrence is removed. | `Renderer.forceRenderingOff`, as CSWUnreal changes only the visibility of a registered component. A GameObject is deactivated only when it returns to its pool. In the Stensholm flight profile, the main-thread and GPU time of the steady flight did not change beyond the variation between runs ([AD-CSWU-006](../README.md#acceptance-decisions)). | 2026-11-03 | REQ-CSWU-PERF-012 |
 

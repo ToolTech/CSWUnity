@@ -12,7 +12,7 @@ input to semantic operations. Core services own the movement, coordinate,
 query, constraint, transition, and outcome contracts.
 
 Position terminology follows
-[Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md).
+[Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md).
 The camera's authoritative position is a Global 3D Position in the active Map
 Coordinate Context. The coordinate boundary localizes that position into the
 active Local 3D Frame, and a viewer adapter maps the Local 3D Position into a
@@ -498,7 +498,7 @@ The following remain candidates rather than initial requirements:
 
 - [Movement model requirements](../architecture/movement-models.md)
 - [Scene control requirements](../functional/scene-control.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Movement architecture](../../design/movement-models.md)
 - [Scene Control Architecture requirements](../architecture/scene-control.md)
 - [Movement Models Behavior requirements](../functional/movement-models.md)

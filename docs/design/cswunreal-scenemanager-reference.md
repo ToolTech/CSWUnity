@@ -328,7 +328,7 @@ implementation and the requirements is a gap, not a deviation; see
   that the sources match the packages that CSWUnity uses.
 - Expose the preparation hooks and the ground-clamp and intersection commands
   in the C# SceneManager, as REQ-CSW-SM-005 and REQ-CSW-SM-008 of the
-  [generic baseline](../requirements/generic/requirements.md) require.
+  [generic baseline](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md) require.
 - Expose `getUpdateID` in the C# `Node` class of GizmoSDK.
 - Add a SceneManager command that reports map information beyond `GeoInfo`,
   such as the geographic extent and the maximum level-of-detail range
@@ -363,7 +363,7 @@ requirements. Their status and evidence are in
 
 - [CSW SceneManager Integration requirements](../requirements/architecture/csw-scenemanager-integration.md)
 - [Implementation Status](../requirements/implementation-status.md)
-- [Generic CSW baseline requirements](../requirements/generic/requirements.md)
+- [Generic CSW baseline requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md)
 
 [unreal-tree]: https://saab.ghe.com/saab/CSWUnreal/tree/ce994991fb2482132176d1bee7394dec8a7c96f8
 [csw-tree]: https://saab.ghe.com/saab/CSW/tree/2ee8edf02dddb9dcd928c2e346f57e8d0f26d491

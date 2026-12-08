@@ -12,7 +12,7 @@ Vega (MultiGen-Paradigm, later Presagis, withdrawn in 2005) and IRIS Performer
 (Silicon Graphics) were early real-time visual-simulation APIs. Vega was built
 on Performer. Both define the viewpoint, motion models, and channels that the
 CSW Observer model in
-[generic/requirements.md](../requirements/generic/requirements.md) resembles.
+[generic/requirements.md](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md) resembles.
 
 | File name | Document | Source |
 | --- | --- | --- |

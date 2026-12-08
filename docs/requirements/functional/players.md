@@ -90,6 +90,6 @@ area as a whole is described in
 - [Players and Ground Clamping requirements](../architecture/players.md)
 - [External Object Integration Behavior requirements](object-integration.md)
 - [Scene Control requirements](scene-control.md)
-- [Generic CSW baseline use cases](../generic/use-cases.md)
+- [Generic CSW baseline use cases](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md)
 - [Milestones](../milestones.md)
 - [Requirements index](../README.md)

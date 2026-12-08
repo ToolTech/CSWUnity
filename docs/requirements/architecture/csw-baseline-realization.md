@@ -3,7 +3,7 @@
 ## Purpose
 
 These requirements realize the
-[generic CSW requirements](../generic/requirements.md) for Unity without adding
+[generic CSW requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md) for Unity without adding
 new generic behavior.
 
 ## Scope
@@ -11,7 +11,7 @@ new generic behavior.
 This document covers the CSWUnity realization of the generic CSW API levels,
 SceneManager mechanism, MapControl, Camera and View model, and Object and Event
 APIs. The generic requirements that it realizes are hosted in
-[Generic CSW Baseline](../generic/requirements.md). This document holds the
+[Generic CSW Baseline](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md). This document holds the
 Principle, Mechanism, and Class requirements of the area. Its Behavior
 requirements are in
 [CSW Baseline Realization Behavior](../functional/csw-baseline-realization.md).
@@ -168,7 +168,7 @@ requirements; see [Milestones](../milestones.md).
 
 - [CSW Baseline Realization Behavior requirements](../functional/csw-baseline-realization.md)
 - [CSW SceneManager Integration requirements](csw-scenemanager-integration.md)
-- [Generic CSW baseline requirements](../generic/requirements.md)
-- [Generic CSW baseline use cases](../generic/use-cases.md)
+- [Generic CSW baseline requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md)
+- [Generic CSW baseline use cases](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/use-cases.md)
 - [Milestones](../milestones.md)
 - [Requirements index](../README.md)

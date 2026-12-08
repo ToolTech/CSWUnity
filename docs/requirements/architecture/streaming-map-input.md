@@ -64,7 +64,7 @@ area as a whole is described in
 - [Streaming Map Input requirements](../functional/streaming-map-input.md)
 - [Streaming Map pipeline](../../design/streaming-map-pipeline.md)
 - [Next-generation architecture](../../design/next-generation-architecture.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Programmer use cases](../use-cases/programmer.md)
 - [Milestones](../milestones.md)
 - [Requirements index](../README.md)

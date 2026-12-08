@@ -61,7 +61,7 @@ threading and ownership rules.
 ## Coordinate-system control
 
 The normative terms and conversion stages are defined in
-[Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md).
+[Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md).
 
 ### REQ-CSWU-COORD-002: Map Coordinate Context
 
@@ -262,7 +262,7 @@ area as a whole is described in
 - [CSW SceneManager Integration requirements](csw-scenemanager-integration.md)
 - [Scene control and threaded realization](../../design/scene-control-and-threading.md)
 - [Next-generation architecture](../../design/next-generation-architecture.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Programmer use cases](../use-cases/programmer.md)
 - [Tester use cases](../use-cases/tester.md)

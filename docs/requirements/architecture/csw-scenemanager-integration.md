@@ -77,21 +77,21 @@ A change of a reference revision requires the review of REQ-CSWU-SM-008.
 ### Traceability
 
 The requirements relate to the
-[generic CSW SceneManager requirements](../generic/requirements.md#scenemanager-mechanism)
+[generic CSW SceneManager requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#scenemanager-mechanism)
 as follows. The generic requirements are Pending and owned by CSW. This table
 is traceability only; the generic requirements are not dependencies of the
 items in this document.
 
 | Generic requirement | Related CSWUnity requirements |
 | --- | --- |
-| [REQ-CSW-SM-001](../generic/requirements.md#req-csw-sm-001-typed-asynchronous-buffers) | REQ-CSWU-SM-015 |
-| [REQ-CSW-SM-002](../generic/requirements.md#req-csw-sm-002-receiver-handoff-and-engine-polling) | REQ-CSWU-SM-010, REQ-CSWU-SM-013 |
-| [REQ-CSW-SM-003](../generic/requirements.md#req-csw-sm-003-ordered-and-budgeted-execution) | REQ-CSWU-SM-015, REQ-CSWU-SM-046 |
-| [REQ-CSW-SM-004](../generic/requirements.md#req-csw-sm-004-scene-instance-identity) | REQ-CSWU-SM-023, REQ-CSWU-SM-024 |
-| [REQ-CSW-SM-005](../generic/requirements.md#req-csw-sm-005-factory-and-preparation-boundary) | REQ-CSWU-SM-025, REQ-CSWU-SM-026, REQ-CSWU-SM-038 |
-| [REQ-CSW-SM-006](../generic/requirements.md#req-csw-sm-006-new-update-and-delete-lifecycle) | REQ-CSWU-SM-027 |
-| [REQ-CSW-SM-007](../generic/requirements.md#req-csw-sm-007-correlated-requests-and-polling) | REQ-CSWU-SM-033 |
-| [REQ-CSW-SM-008](../generic/requirements.md#req-csw-sm-008-language-surfaces) | REQ-CSWU-SM-007, REQ-CSWU-SM-036 |
+| [REQ-CSW-SM-001](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-001-typed-asynchronous-buffers) | REQ-CSWU-SM-015 |
+| [REQ-CSW-SM-002](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-002-receiver-handoff-and-engine-polling) | REQ-CSWU-SM-010, REQ-CSWU-SM-013 |
+| [REQ-CSW-SM-003](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-003-ordered-and-budgeted-execution) | REQ-CSWU-SM-015, REQ-CSWU-SM-046 |
+| [REQ-CSW-SM-004](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-004-scene-instance-identity) | REQ-CSWU-SM-023, REQ-CSWU-SM-024 |
+| [REQ-CSW-SM-005](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-005-factory-and-preparation-boundary) | REQ-CSWU-SM-025, REQ-CSWU-SM-026, REQ-CSWU-SM-038 |
+| [REQ-CSW-SM-006](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-006-new-update-and-delete-lifecycle) | REQ-CSWU-SM-027 |
+| [REQ-CSW-SM-007](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-007-correlated-requests-and-polling) | REQ-CSWU-SM-033 |
+| [REQ-CSW-SM-008](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md#req-csw-sm-008-language-surfaces) | REQ-CSWU-SM-007, REQ-CSWU-SM-036 |
 
 The requirements in this document supersede the following items: Pending
 items under AD-CSWU-001, the Accepted REQ-CSWU-SM-031 and REQ-CSWU-SM-032
@@ -1388,7 +1388,7 @@ every requirement in this document.
 - [CSW Baseline Realization requirements](csw-baseline-realization.md)
 - [Runtime Initialization requirements](runtime-initialization.md)
 - [Scene Control Architecture requirements](scene-control.md)
-- [Generic CSW baseline requirements](../generic/requirements.md)
+- [Generic CSW baseline requirements](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/requirements.md)
 - [Scene control and threading design](../../design/scene-control-and-threading.md)
 - [Runtime initialization design](../../design/runtime-initialization.md)
 - [Milestones](../milestones.md)

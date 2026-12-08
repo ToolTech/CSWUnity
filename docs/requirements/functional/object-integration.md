@@ -76,7 +76,7 @@ area as a whole is described in
 - [External Object Integration requirements](../architecture/object-integration.md)
 - [External object architecture](../../design/object-integration.md)
 - [Scene control and threading](../../design/scene-control-and-threading.md)
-- [Coordinate nomenclature and mapping](../generic/coordinate-nomenclature.md)
+- [Coordinate nomenclature and mapping](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/generic/coordinate-nomenclature.md)
 - [Operator use cases](../use-cases/operator.md)
 - [Tester use cases](../use-cases/tester.md)
 - [Milestones](../milestones.md)
