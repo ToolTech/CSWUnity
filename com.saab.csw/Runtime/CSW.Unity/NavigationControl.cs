@@ -103,11 +103,13 @@ namespace CSW.Unity
 			}
 			if (Navigator == null)
 				CreateNavigator();
+			// [invert-mouse]
 			if (InvertMouse != _appliedInvertMouse)
 			{
 				_input.InvertMouse = InvertMouse;
 				_appliedInvertMouse = InvertMouse;
 			}
+			// [/invert-mouse]
 			if (_attached && (camera != _camera || scene.Generation != _generation || coordinates.Definition != _definition))
 				Detach();
 			if (!camera.HasPose)
@@ -115,6 +117,7 @@ namespace CSW.Unity
 			if (!_attached)
 				Attach(camera, scene.Generation, coordinates.Definition);
 
+			// [step]
 			var observer = _observer;
 			if (!_hasWrittenPose || !SamePose(camera.GlobalPosition, camera.Rotation))
 				observer.SetPose(camera.GlobalPosition, Conversion.ToGizmoOrientation(camera.Rotation));
@@ -133,6 +136,7 @@ namespace CSW.Unity
 			var events = Navigator.Events;
 			if (events != CSW.NavigatorEvents.None)
 				NavigationEvents?.Invoke(events, new Vector2((float)Navigator.EventX, (float)Navigator.EventY));
+			// [/step]
 		}
 
 		private bool SamePose(Vec3D position, Quaternion rotation)
@@ -166,6 +170,7 @@ namespace CSW.Unity
 			}
 		}
 
+		// [attach]
 		private void Attach(Camera camera, ulong generation, string definition)
 		{
 			if (!Navigator.SetCoordinateSystem(definition))
@@ -183,6 +188,7 @@ namespace CSW.Unity
 			_state = default;
 			_attached = true;
 		}
+		// [/attach]
 
 		private void Detach()
 		{

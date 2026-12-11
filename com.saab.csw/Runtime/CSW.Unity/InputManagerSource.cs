@@ -110,6 +110,7 @@ namespace CSW.Unity
 #endif
 		}
 
+		// [view-state]
 		/// <summary>Writes a Unity screen position, delta and wheel into the view-relative fields of state.</summary>
 		/// <remarks>Unity screen positions start at the bottom-left corner; CSW.Navigation's start at the top-left corner.</remarks>
 		public static void ToViewState(ref CSW.InputState state, Rect view, Vector2 position, Vector2 delta, float wheel)
@@ -121,6 +122,7 @@ namespace CSW.Unity
 			state.WheelDelta = wheel;
 			state.IsPointerOverView = view.Contains(position);
 		}
+		// [/view-state]
 
 		/// <inheritdoc/>
 		public virtual void SetCursorHidden(bool hidden)

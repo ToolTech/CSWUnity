@@ -159,6 +159,7 @@ namespace CSW.Unity
 					? KeyDatabase.GetDefaultUserKey("SceneManager/DynamicLoaders", (uint)Settings.DynamicLoaders)
 					: Settings.DynamicLoaders;
 
+				// [camera-factory]
 				Coordinates = new SceneCoordinateContext();
 				Camera = CameraFactory != null
 					? CameraFactory(ViewCamera, Coordinates) ??
@@ -169,6 +170,7 @@ namespace CSW.Unity
 				Camera.SynchronizeFrames = Settings.SynchronizeFrames;
 				Camera.InfiniteFarPlane = Settings.InfiniteFarPlane;
 				Camera.LodReferenceFieldOfView = Settings.LodReferenceFieldOfView;
+				// [/camera-factory]
 				Scene = new UnityScene(TargetParent ? TargetParent : transform, ViewCamera, Coordinates,
 					Math.Max(0, MaximumPooledObjects), Settings.IntersectMask);
 				Scene.FrameCommitting += Camera.Commit;
@@ -273,6 +275,7 @@ namespace CSW.Unity
 			Camera?.ResetPose();
 		}
 
+		// [surface-query]
 		/// <summary>Creates a surface query of the current map for CSW.Navigator; null when no map session runs.</summary>
 		/// <remarks>
 		/// The native SceneManager answers the query on its own worker, so the host never answers its requests.
@@ -282,7 +285,9 @@ namespace CSW.Unity
 		{
 			return _streaming && !_stopping ? Session?.CreateSurfaceQuery() : null;
 		}
+		// [/surface-query]
 
+		// [frame-loop]
 		private void Update()
 		{
 			if (Session == null || _stopping || !_streaming)
@@ -306,6 +311,7 @@ namespace CSW.Unity
 			Camera?.Present();
 			Scene?.PostPresent();
 		}
+		// [/frame-loop]
 
 		private CameraFrame? SampleCamera()
 		{

@@ -1,0 +1,4 @@
+# name|selection|default|result|label
+# selection: all, a manual name of build/build/manual_lists/cswunity.lst, manual/edition, or */edition
+cswunity|all|1|manuals_cswunity_result.txt|All registered CSWUnity programmer-manual editions
+cswunity_csharp|CSWUnity/csharp|0|manuals_cswunity_csharp_result.txt|CSWUnity C# programmer's manual

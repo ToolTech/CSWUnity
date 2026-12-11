@@ -304,6 +304,9 @@ artifacts\                            Generated local output; not committed
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [CSWUnity C# Programmer's Manual](docs/manual/cswunity/README.md), built to HTML and PDF
+  with `build\make_manuals.bat` through the CSW manual builder (needs the CSW and
+  GizmoSDK checkouts beside this repository)
 - [Stage NuGet dependencies for Unity](docs/howto/stage-nuget-dependencies.md)
 - [Integrate CSWUnity into a host project](docs/howto/integrate-into-host-project.md)
 - [Removed legacy architecture](docs/design/current-architecture.md)

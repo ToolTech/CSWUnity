@@ -121,6 +121,7 @@ namespace CSW.Unity.Demo
 			if (!_control || _control.State == MapControlState.Stopped)
 				return;
 			var now = UnityEngine.Time.unscaledTimeAsDouble;
+			// [figure-eight]
 			if (_readyAt < 0)
 			{
 				if (!_control.Camera.HasPose || !_control.Scene.HasCommittedFrame)
@@ -144,6 +145,7 @@ namespace CSW.Unity.Demo
 			// The view looks along the direction of travel; a positive pitch raises it above the horizon.
 			_control.Camera.SetPose(position, Quaternion.LookRotation(_unityEast * tangent.x + _unityNorth * tangent.y, _unityUp) *
 				Quaternion.AngleAxis(-(float)Pitch, Vector3.right));
+			// [/figure-eight]
 		}
 	}
 }

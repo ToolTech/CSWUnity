@@ -83,6 +83,7 @@ namespace CSW.Unity.Demo
 				_navigation.InvertMouse = PlayerPrefs.GetInt(InvertMouseKey) != 0;
 		}
 
+		// [tour-args]
 		private void Start()
 		{
 			var args = Environment.GetCommandLineArgs();
@@ -92,6 +93,7 @@ namespace CSW.Unity.Demo
 			if (capture >= 0 || Array.IndexOf(args, "-csw-tour") >= 0)
 				StartCoroutine(Tour(capture >= 0 ? args[capture + 1] : null));
 		}
+		// [/tour-args]
 
 		// Walks through the viewer functions; with a capture folder it saves a screenshot per step and quits at the end.
 		private IEnumerator Tour(string folder)
@@ -203,13 +205,16 @@ namespace CSW.Unity.Demo
 				ShowHud = !ShowHud;
 			if (UnityEngine.Input.GetKeyDown(KeyCode.G))
 				ToggleDemoFlight();
+			// [invert-key]
 			if (UnityEngine.Input.GetKeyDown(KeyCode.I) && _navigation)
 			{
 				_navigation.InvertMouse = !_navigation.InvertMouse;
 				PlayerPrefs.SetInt(InvertMouseKey, _navigation.InvertMouse ? 1 : 0);
 				PlayerPrefs.Save();
 			}
+			// [/invert-key]
 
+			// [viewer-keys]
 			var navigator = Navigator;
 			if (navigator != null)
 			{
@@ -223,6 +228,7 @@ namespace CSW.Unity.Demo
 				if (UnityEngine.Input.GetKeyDown(KeyCode.T))
 					FlyToPick();
 			}
+			// [/viewer-keys]
 			PollPick();
 
 			if (ShowHud && UnityEngine.Time.unscaledTime >= _nextHud)
@@ -232,6 +238,7 @@ namespace CSW.Unity.Demo
 			}
 		}
 
+		// [fly-to]
 		/// <summary>The navigator of the navigation control; null while the demo flight runs or no map is attached.</summary>
 		public Navigator Navigator => _navigation && _navigation.enabled && _navigation.IsAttached ? _navigation.Navigator : null;
 
@@ -256,7 +263,9 @@ namespace CSW.Unity.Demo
 			using (var frame = observer.Frame)
 				navigator.FlyToTarget(frame.FromMetric(_picked.Position), TargetExtent, observer.Heading, FlyToPitch, FlyToDuration);
 		}
+		// [/fly-to]
 
+		// [pick]
 		private void OnNavigationEvents(NavigatorEvents events, Vector2 position)
 		{
 			if ((events & NavigatorEvents.Select) != 0)
@@ -296,7 +305,9 @@ namespace CSW.Unity.Demo
 				_liftedPickId = _pickQuery.SubmitRay(metric - direction * PickLift, direction, PickDistance + PickLift);
 			}
 		}
+		// [/pick]
 
+		// [poll-pick]
 		private void PollPick()
 		{
 			if (_pickQuery == null)
@@ -329,6 +340,7 @@ namespace CSW.Unity.Demo
 			_pickQuery.Dispose();
 			_pickQuery = null;
 		}
+		// [/poll-pick]
 
 		private void ToggleDemoFlight()
 		{

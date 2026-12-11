@@ -1,0 +1,13 @@
+# Repository-relative Markdown sources in reading order: title, chapters, appendices
+docs/manual/cswunity/csharp/title.md
+docs/manual/cswunity/csharp/chapters/introduction.md
+docs/manual/cswunity/csharp/chapters/installation.md
+docs/manual/cswunity/csharp/chapters/architecture.md
+docs/manual/cswunity/csharp/chapters/map-control.md
+docs/manual/cswunity/csharp/chapters/coordinates.md
+docs/manual/cswunity/csharp/chapters/navigation.md
+docs/manual/cswunity/csharp/chapters/reference-viewer.md
+docs/manual/cswunity/csharp/chapters/extending.md
+docs/manual/cswunity/csharp/chapters/faq.md
+docs/manual/cswunity/csharp/appendices/settings.md
+docs/manual/cswunity/csharp/appendices/viewer-reference.md

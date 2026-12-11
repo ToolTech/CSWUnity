@@ -157,6 +157,7 @@ namespace CSW.Unity
 				StopServices();
 		}
 
+		// [acquire]
 		/// <summary>Returns a session reference that keeps CSW.Platform and the Coordinate platform initialized.</summary>
 		/// <remarks>Dispose the reference after the session has released every native object it owns.</remarks>
 		public static PlatformReference Acquire()
@@ -178,6 +179,7 @@ namespace CSW.Unity
 			_references++;
 			return new PlatformReference();
 		}
+		// [/acquire]
 
 		/// <summary>Publishes the enabled monitor values and starts the delayed tracer; call once per Unity update.</summary>
 		public static void Update()
