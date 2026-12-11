@@ -16,6 +16,7 @@
 //
 // AMO	261104	Created as CSW.Unity.FlightInput from the flight input of MapStreamerHost.	(2.12.327)
 // AMO	261207	Replaced the keyboard flight of FlightInput with CSW.Navigator motion models and kept its script GUID.	(2.12.327)
+// AMO	261211	Added the InvertMouse setting that drives CSW.Input.InvertMouse.	(2.12.327)
 //
 //*****************************************************************************
 
@@ -31,6 +32,7 @@ namespace CSW.Unity
 	/// Each update reads the raw device state from InputSource, steps the CSW.Navigator and writes the observer
 	/// pose to MapControl.Camera before the map control samples it. The navigator registers the UFO, FlyingCarpet
 	/// and MapExplorer models; F2 switches between them and Home returns to the pose at which the map became ready.
+	/// InvertMouse is applied to CSW.Input.InvertMouse of the navigator when it changes.
 	/// The navigator picks the surface through MapControl.CreateSurfaceQuery and falls back to the ellipsoid or the
 	/// map plane where the map has no answer. A pose that other code writes to the camera is adopted on the next
 	/// update. Use on the Unity main thread.
@@ -42,6 +44,8 @@ namespace CSW.Unity
 		public MapControl MapControl;
 		[Tooltip("Motion model that is active when the navigator is created: UFO, FlyingCarpet or MapExplorer.")]
 		public string InitialModel = "UFO";
+		[Tooltip("Inverts the vertical mouse axis for look and orbit drags (CSW.Input.InvertMouse).")]
+		public bool InvertMouse;
 
 		private PlatformReference _platform;
 		private SurfaceQuery _surfaceQuery;
@@ -57,6 +61,7 @@ namespace CSW.Unity
 		private IInputSource _inputSource;
 		private IInputSource _cursorOwner;
 		private CSW.InputState _state;
+		private bool _appliedInvertMouse;
 
 		/// <summary>Device source of the raw input state; CSW.Unity.InputManagerSource when none is assigned.</summary>
 		public IInputSource InputSource
@@ -98,6 +103,13 @@ namespace CSW.Unity
 			}
 			if (Navigator == null)
 				CreateNavigator();
+			// [invert-mouse]
+			if (InvertMouse != _appliedInvertMouse)
+			{
+				_input.InvertMouse = InvertMouse;
+				_appliedInvertMouse = InvertMouse;
+			}
+			// [/invert-mouse]
 			if (_attached && (camera != _camera || scene.Generation != _generation || coordinates.Definition != _definition))
 				Detach();
 			if (!camera.HasPose)
@@ -105,6 +117,7 @@ namespace CSW.Unity
 			if (!_attached)
 				Attach(camera, scene.Generation, coordinates.Definition);
 
+			// [step]
 			var observer = _observer;
 			if (!_hasWrittenPose || !SamePose(camera.GlobalPosition, camera.Rotation))
 				observer.SetPose(camera.GlobalPosition, Conversion.ToGizmoOrientation(camera.Rotation));
@@ -123,6 +136,7 @@ namespace CSW.Unity
 			var events = Navigator.Events;
 			if (events != CSW.NavigatorEvents.None)
 				NavigationEvents?.Invoke(events, new Vector2((float)Navigator.EventX, (float)Navigator.EventY));
+			// [/step]
 		}
 
 		private bool SamePose(Vec3D position, Quaternion rotation)
@@ -139,6 +153,8 @@ namespace CSW.Unity
 				Navigator = new CSW.Navigator();
 				_observer = Navigator.Observer;
 				_input = Navigator.Input;
+				_input.InvertMouse = InvertMouse;
+				_appliedInvertMouse = InvertMouse;
 				Navigator.AddDefaultModels();
 				if (!string.IsNullOrEmpty(InitialModel) && !Navigator.SetActiveModel(InitialModel))
 				{
@@ -154,6 +170,7 @@ namespace CSW.Unity
 			}
 		}
 
+		// [attach]
 		private void Attach(Camera camera, ulong generation, string definition)
 		{
 			if (!Navigator.SetCoordinateSystem(definition))
@@ -171,6 +188,7 @@ namespace CSW.Unity
 			_state = default;
 			_attached = true;
 		}
+		// [/attach]
 
 		private void Detach()
 		{

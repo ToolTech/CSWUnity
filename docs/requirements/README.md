@@ -63,18 +63,23 @@ reference the `REQ-CSW` requirements that they realize, for example in
 ### Engine integration levels
 
 CSW integrates engines in three levels
-([REQ-CSW-ARCH-004 to 010](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md)):
+([REQ-CSW-ARCH-004 to 017](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md)):
 
 | Level | Owner | CSWUnity role |
 | --- | --- | --- |
-| 1 World Control | CSW | Uses the engine-independent libraries, such as `CSW.Navigation` with `CSW.Observer`, `CSW.MotionModel`, `CSW.Input`, `CSW.Path`, `CSW.Navigator`, and `CSW.Player` |
-| 2 Engine Control | CSW | Implements the engine-neutral control of `CSW.Window`, `CSW.View`, rendering parameters, capabilities, lifecycle, and time |
-| 3 Engine Provider | CSWUnity | Is the Unity provider: `CSW.Unity.<Class>` realizes `CSW.<Class>` and is installed as the `com.saab.csw` package |
+| 1 World Control | CSW | Uses the engine-independent libraries: `CSW.Navigation` with `CSW.Observer`, `CSW.MotionModel`, `CSW.Input`, and `CSW.Navigator`, and `CSW.WorldControl` with the generic control of maps, Players, Positions, Paths, and objects, starting with `CSW.MapControl` |
+| 2 Engine Control | CSW | `CSW.GameEngine` controls the installed engine without engine-specific types: Views, rendering parameters, capabilities, lifecycle, and time, through command buffers that CSWUnity consumes |
+| 3 Engine Provider | CSWUnity | Is the Unity provider and contains only the Unity-specific implementation: `CSW.Unity.<Class>` realizes `CSW.<Class>` on top of the generic level 1 and level 2 classes, for example `CSW.Unity.MapControl` on `CSW.MapControl`, and is installed as the `com.saab.csw` package |
 
 Generic classes are named `CSW.<Class>` in managed code and `csw<Class>` in
 native code (REQ-CSW-API-001). CSWUnity and CSWUnreal realize the same level 2
 contract in the same phase and pass the same provider conformance suite
 (REQ-CSW-ARCH-010).
+
+The planned CSW libraries and NuGet packages (`CSW.WorldControl`,
+`CSW.GameEngine`) and the order in which CSWUnity takes them over are in
+[Planned Libraries and Packages](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md#planned-libraries-and-packages)
+and [Guidance for Engine Providers](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md#guidance-for-engine-providers).
 
 ## Topics and Area Codes
 
@@ -202,7 +207,7 @@ without renumbering:
 | [Requirements standard](standard.md) | Rules for writing, identifying, approving, and verifying requirements, use cases, open decisions, and milestones | Governance | Not applicable |
 | [Milestones](milestones.md) | Milestone definitions; single source of truth for milestone scope | Milestones | M1–M5 |
 | [Implementation Status](implementation-status.md) | Implementation and verification progress of the Accepted requirements, with evidence | Implementation status | Not applicable |
-| [Next-Generation Architecture](architecture/next-generation-architecture.md) | Packaging and host integration, architectural boundaries, Unity realization and extension, performance and scalability, and reliability and validation of the next-generation CSWUnity package; open and resolved decisions | Principle, Mechanism, and Class | REQ-CSWU-PKG-001–016; REQ-CSWU-ARCH-001–010; REQ-CSWU-REAL-001–002, 004–008; REQ-CSWU-PERF-001–006, 009–010, 012; REQ-CSWU-QUAL-002–004; OD-CSWU-001–008 |
+| [Next-Generation Architecture](architecture/next-generation-architecture.md) | Packaging and host integration, architectural boundaries, Unity realization and extension, performance and scalability, and reliability and validation of the next-generation CSWUnity package; open and resolved decisions | Principle, Mechanism, and Class | REQ-CSWU-PKG-001–020 (011 superseded); REQ-CSWU-ARCH-001–010; REQ-CSWU-REAL-001–002, 004–010; REQ-CSWU-PERF-001–006, 009–010, 012; REQ-CSWU-QUAL-002–005; OD-CSWU-001–008 |
 | [Scene Control Architecture](architecture/scene-control.md) | Principle and Mechanism requirements of the Scene Control area | Principle and Mechanism | REQ-CSWU-CTRL-001–003; REQ-CSWU-COORD-002, 004–008, 011; REQ-CSWU-ASSET-005; REQ-CSWU-SCENE-001, 004 (004 superseded) |
 | [Streaming Map Input Architecture](architecture/streaming-map-input.md) | Principle requirements of the Streaming Map Input area | Principle | REQ-CSWU-MAP-002–003, 010 |
 | [Runtime Initialization](architecture/runtime-initialization.md) | Composition, platform and SceneManager startup, lifecycle state, configuration, diagnostics, shutdown, and platform services of the CSWUnity runtime | Principle and Mechanism | REQ-CSWU-INIT-001–002, 006, 008–009 (002 superseded) |

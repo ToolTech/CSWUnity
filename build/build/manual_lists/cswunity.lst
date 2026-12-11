@@ -1,0 +1,5 @@
+# manual|edition|title|book_list|stage_directory|example_list|classification
+# Built by build\make_manuals.bat with the CSW manual builder; paths are relative to the CSWUnity root.
+# The examples are Unity scripts that only the Unity editor compiles, so the book shows them as named regions
+# of the project sources (the build fails on a missing file or region) and registers no example list.
+CSWUnity|csharp|CSWUnity C# Programmer's Manual|docs/manual/cswunity/csharp/book.lst|CSWUnity/csharp||public

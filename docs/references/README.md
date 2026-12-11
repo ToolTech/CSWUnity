@@ -84,7 +84,7 @@ CSW Observer model in
 | User-defined motion models | Specialization in application layers | REQ-CSW-CV-016 |
 | `pfChanViewOffsets` | Observer-mounted Cameras | REQ-CSW-CV-007 |
 | vgChannel and pfChannel | View | REQ-CSW-CV-008, REQ-CSW-API-009 |
-| vgWindow and pfPipeWindow | Window | REQ-CSW-API-010 |
+| vgWindow and pfPipeWindow | View render target | REQ-CSW-API-009 |
 | vgPath and Path Tool paths | Path | REQ-CSW-API-011 |
 | vgNavigator and vgSplineNavigator | Navigator | REQ-CSW-API-012 |
 | AudioWorks2 earpoint | Observer hearing | REQ-CSW-CV-015 |

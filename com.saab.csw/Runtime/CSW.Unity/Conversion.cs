@@ -43,6 +43,7 @@ namespace CSW.Unity
 
 		#region ----- Engine step --------------------------
 
+		// [position]
 		/// <summary>Returns the Unity position of a position in a Local 3D Frame, narrowed to float last.</summary>
 		public static Vector3 ToUnityPosition(Vec3D local)
 		{
@@ -54,6 +55,7 @@ namespace CSW.Unity
 		{
 			return new Vec3D(position.x, position.y, -(double)position.z);
 		}
+		// [/position]
 
 		public static Vector3 ToUnityDirection(Vec3 direction)
 		{
@@ -119,6 +121,7 @@ namespace CSW.Unity
 				-roll * Mathf.Rad2Deg);
 		}
 
+		// [orientation]
 		/// <summary>Returns the Unity rotation of a GizmoSDK orientation quaternion, narrowed to float last.</summary>
 		/// <remarks>
 		/// Both quaternions are Hamilton quaternions of column-vector rotations. The rotation R maps as M R M, which
@@ -135,6 +138,7 @@ namespace CSW.Unity
 		{
 			return new QuaternionD(rotation.w, -(double)rotation.x, -(double)rotation.y, rotation.z);
 		}
+		// [/orientation]
 
 		/// <summary>Returns the Unity matrix M A M of a GizmoSDK matrix A, with M the Z negation.</summary>
 		public static Matrix4x4 ToUnityMatrix(Matrix4 matrix)

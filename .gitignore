@@ -404,3 +404,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 *.original
+
+# Programmer-manual build output (build\make_manuals.bat)
+/build/stage/
+/build/tmp/
+/build/result/

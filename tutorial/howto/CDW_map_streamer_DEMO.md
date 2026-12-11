@@ -104,10 +104,10 @@ dotnet run --project tools\CSWUnity.NuGetStager -- clean
 3. Click **Add Project From Disk**.
 4. Select:
 
-`CSWUnity/projects/com.saab.map-streamer`
+`CSWUnity/projects/CSWUnity`
 ![Add Map Streamer project from disk](MAP_STREAMER_IMAGES/04_Add_Project_From_Disk.png)
 
-*Figure: Select the com.saab.map-streamer project folder when adding the project in Unity Hub.*
+*Figure: Select the CSWUnity project folder when adding the project in Unity Hub.*
 
 > Ensure that the correct Unity project folder is selected.
 ![Incorrect Unity project directory example](MAP_STREAMER_IMAGES/05_Incorrect_Project_Directory.png)
@@ -117,7 +117,7 @@ dotnet run --project tools\CSWUnity.NuGetStager -- clean
 
 ## 4.7 Open the Project in Unity
 
-1. In Unity Hub, click the `com.saab.map-streamer` project.
+1. In Unity Hub, click the `CSWUnity` project.
 2. Wait for Unity Editor to finish:
    - Importing assets
    - Compiling scripts
@@ -160,14 +160,15 @@ of the eight 200 m above the origin the first time and 350 m above it the
 second time, looks 25° down along the direction of travel, and renders with
 the infinite far plane.
 
-1. In the Unity Editor, select **MapStreamer > Build Demo Player**.
-   The build writes the Windows player to `Builds\MapStreamer-Demo` in the
-   project folder, together with `config.xml` and `Start Demo.cmd`.
-2. Double-click `Start Demo.cmd` in `Builds\MapStreamer-Demo`.
+1. In the Unity Editor, select **CSWUnity > Build Viewer Player**.
+   The build writes the Windows player to `Builds\CSWUnity-Viewer` in the
+   project folder, together with `config.xml` and the `Start Viewer.cmd`,
+   `Start Tour.cmd`, and `Start Demo.cmd` launchers.
+2. Double-click `Start Demo.cmd` in `Builds\CSWUnity-Viewer`.
    The flight starts a few seconds after the first map frame. `F1` shows the
    streaming diagnostics, and `Esc` quits.
 
-Arguments after `Start Demo.cmd`, or after `MapStreamer-Demo.exe -csw-demo`,
+Arguments after `Start Demo.cmd`, or after `CSWUnity.exe -csw-demo`,
 change the flight:
 
 | Argument | Default | Meaning |
@@ -183,7 +184,7 @@ flies twice as fast in a window. Scripts can build the player without the
 Editor window, with the `Unity.exe` of the Unity version of the project:
 
 ```bat
-Unity.exe -batchmode -quit -projectPath CSWUnity\projects\com.saab.map-streamer -executeMethod Saab.Foundation.Unity.MapStreamer.Demo.DemoPlayerBuild.Build -logFile build.log
+Unity.exe -batchmode -quit -projectPath CSWUnity\projects\CSWUnity -executeMethod CSW.Unity.Demo.DemoPlayerBuild.Build -logFile build.log
 ```
 
 To fly the demo in the Editor, add the **Demo Flight** component to the

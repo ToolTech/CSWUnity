@@ -20,6 +20,7 @@
 
 namespace CSW.Unity
 {
+	// [input-source]
 	/// <summary>Fills the raw device state that CSW.Navigator steps on.</summary>
 	/// <remarks>
 	/// Implement to drive CSW.Unity.NavigationControl from another device layer, for example the Input System
@@ -38,4 +39,5 @@ namespace CSW.Unity
 		/// <summary>Hides and confines the cursor while the navigator rotates around a pivot.</summary>
 		void SetCursorHidden(bool hidden);
 	}
+	// [/input-source]
 }

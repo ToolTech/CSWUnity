@@ -26,8 +26,8 @@ configuration.
 ## Naming and migration
 
 The reusable Unity package is `com.saab.csw` in the `com.saab.csw` folder.
-The existing implementation and example-project paths retain the established
-**Map Streamer** and `com.saab.map-streamer` names for compatibility.
+The Unity project that hosts the package, its examples, and the CSWReference
+viewer is `projects/CSWUnity`.
 
 Three names are used (REQ-CSW-TERM-001):
 
@@ -41,9 +41,9 @@ Three names are used (REQ-CSW-TERM-001):
 
 StreamingMap replaces the earlier working name **CSW Map Streamer**
 (`csw-map-streamer`). The transition is incremental: new documentation and
-components use the StreamingMap name, while the example-project path
-`projects/com.saab.map-streamer` remains unchanged until a separately planned
-migration. The streaming component is `CSW.Unity.MapControl`.
+components use the StreamingMap name, and the Unity project is
+`projects/CSWUnity`, renamed from `projects/com.saab.map-streamer`. The
+streaming component is `CSW.Unity.MapControl`.
 
 In code, the folder and the namespace carry the CSW name. Code that uses the
 CSW SceneManager is in `com.saab.csw/Runtime/CSW.Unity.StreamingMap` and the
@@ -61,8 +61,8 @@ is `CSW.Unity.StreamingMap.<ClassName>` in
 `com.saab.csw/Runtime/CSW.Unity.StreamingMap`; engine-independent CSW classes are
 `CSW.<ClassName>`, such as `CSW.Camera`; every other class coupled to Unity
 is `CSW.Unity.<ClassName>` in `com.saab.csw/Runtime/CSW.Unity`, and the Unity
-realization of a generic class keeps its simple name, such as `CSW.Unity.Window`
-for `CSW.Window`; C# code specific to Unreal, if any, is `CSW.Unreal.<ClassName>`;
+realization of a generic class keeps its simple name, such as `CSW.Unity.View`
+for `CSW.View`; C# code specific to Unreal, if any, is `CSW.Unreal.<ClassName>`;
 engine-independent utilities are `CSW.Utility.<ClassName>` in
 `com.saab.csw/Runtime/CSW.Utility`; broader libraries are in `CSW.Foundation`
 or `CSW.<LibName>`, and in `CSW.Unity.Foundation` or `CSW.Unity.<LibName>` when
@@ -109,10 +109,54 @@ Exact NuGet versions and content hashes are committed in
    setup.bat
    ```
 
-4. Add `projects\com.saab.map-streamer` to Unity Hub.
+4. Add `projects\CSWUnity` to Unity Hub.
 5. Open the project with the Unity version specified in
    `ProjectSettings\ProjectVersion.txt`.
-6. Open `Assets\Scenes\ExampleScene.unity` and enter Play mode.
+6. Open `Assets\Scenes\CSWReference.unity` for the viewer, or
+   `Assets\Scenes\ExampleScene.unity`, and enter Play mode.
+
+## CSWReference viewer
+
+`Assets\Scenes\CSWReference.unity` is the reference scene of the new
+generation. Its `CSW.Unity.Demo.CSWViewer` component controls the map through
+the CSW interfaces: `NavigationControl` steps a `CSW.Navigator`, a click picks
+the surface through `CSW.SurfaceQuery`, and fly-to uses
+`Navigator.FlyToTarget`. The HUD shows the map state, the coordinate system,
+the active motion model and its diagnostics, the observer pose, and the last
+pick. `NavigationControl.InvertMouse` sets `CSW.Input.InvertMouse`, which
+inverts the vertical mouse axis for look and orbit drags; the viewer toggles it
+with `I` and saves it in the player preferences.
+
+| Key | Action |
+| --- | --- |
+| `1`–`9` | Select a motion model |
+| `F2` | Next motion model |
+| `Home` | Return to the start pose |
+| Click | Pick the surface |
+| `T` | Fly to the picked point |
+| `O` | Fly to an overview of the map origin |
+| `G` | Toggle the demo flight |
+| `I` | Toggle the inverted mouse |
+| `H` | Toggle the HUD |
+| `F1` | Streaming diagnostics |
+| `Esc` | Quit the player |
+
+**CSWUnity > Build Viewer Player** builds the Windows player into
+`Builds\CSWUnity-Viewer` in the project folder, with `config.xml` and three
+launchers: `Start Viewer.cmd` starts the viewer, `Start Tour.cmd` adds
+`-csw-tour`, which walks through the overview, the motion models, a pick, a
+fly-to, and the demo flight, and `Start Demo.cmd` adds `-csw-demo` for the
+figure-eight flight. `-csw-tour-capture <folder>` runs the tour, saves a
+screenshot of each step in the folder, and quits. Scripts build the player
+with:
+
+```bat
+Unity.exe -batchmode -quit -projectPath projects\CSWUnity -executeMethod CSW.Unity.Demo.DemoPlayerBuild.Build -logFile build.log
+```
+
+The native CSW surface query misses rays that start close to the ground, so
+the viewer resubmits a missed pick from an origin moved `PickLift` (10 km)
+back along the ray.
 
 The example project already references the generated local package:
 
@@ -250,7 +294,7 @@ build\nuget-staging\                 Locked dependency project and profile
 nuget.config                         CSW/GizmoSDK package sources and mapping
 com.saab.csw\                        Reusable Unity package
 docs\                                Requirements, designs, and how-to guides
-projects\com.saab.map-streamer\      Unity example and validation project
+projects\CSWUnity\                   Unity project with examples and the CSWReference viewer
 tools\CSWUnity.NuGetStager\          NuGet-to-UPM staging tool
 tools\CSWUnity.NuGetStager.Tests\    Staging-tool tests
 tutorial\howto\                      CDW installation and demo guides
@@ -260,6 +304,9 @@ artifacts\                            Generated local output; not committed
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [CSWUnity C# Programmer's Manual](docs/manual/cswunity/README.md), built to HTML and PDF
+  with `build\make_manuals.bat` through the CSW manual builder (needs the CSW and
+  GizmoSDK checkouts beside this repository)
 - [Stage NuGet dependencies for Unity](docs/howto/stage-nuget-dependencies.md)
 - [Integrate CSWUnity into a host project](docs/howto/integrate-into-host-project.md)
 - [Removed legacy architecture](docs/design/current-architecture.md)

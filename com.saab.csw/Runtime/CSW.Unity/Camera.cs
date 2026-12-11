@@ -229,6 +229,7 @@ namespace CSW.Unity
 				Math.Tan(verticalFieldOfView * halfAngle));
 		}
 
+		// [present]
 		/// <summary>Presents the live pose, or the committed pose and projection when synchronized, on the Unity camera.</summary>
 		/// <remarks>
 		/// The live position is the double-precision offset from the committed reference. MapControl calls this in
@@ -256,6 +257,7 @@ namespace CSW.Unity
 			else
 				ReleaseProjectionOverride();
 		}
+		// [/present]
 
 		/// <summary>Renders and culls with one projection at the camera's current pose.</summary>
 		protected void OverrideProjection(Matrix4x4 projection)

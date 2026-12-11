@@ -101,9 +101,9 @@ for the synchronous map queries of the removed Unity `SceneManager`.
 
 The new generation is named **CSW Map Streamer**, with
 `csw-map-streamer` used as its technical working name. The Unity package is
-`com.saab.csw`. Existing namespaces, the `com.saab.map-streamer` example-project
-path, and serialized references remain in place during an incremental
-compatibility migration.
+`com.saab.csw`, and the Unity project is `projects/CSWUnity`, renamed from
+`projects/com.saab.map-streamer`. Serialized references remain in place during
+an incremental compatibility migration.
 
 ## Goals
 
