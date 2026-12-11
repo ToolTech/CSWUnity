@@ -76,6 +76,12 @@ native code (REQ-CSW-API-001). CSWUnity and CSWUnreal realize the same level 2
 contract in the same phase and pass the same provider conformance suite
 (REQ-CSW-ARCH-010).
 
+External consumers use the CSW API only. For capabilities without a generic
+equivalent, an opt-in, in-process extension can discover the active provider
+through `CSW.GameEngine` in CSW and use `CSW.Unity.GameEngine` in CSWUnity
+when Unity is active. See
+[REQ-CSWU-REAL-010](architecture/next-generation-architecture.md#req-cswu-real-010-engine-specific-extensions).
+
 The planned CSW libraries and NuGet packages (`CSW.WorldControl`,
 `CSW.GameEngine`) and the order in which CSWUnity takes them over are in
 [Planned Libraries and Packages](https://saab.ghe.com/saab/CSW/blob/develop/doc/requirements/architecture/engine-layers.md#planned-libraries-and-packages)
