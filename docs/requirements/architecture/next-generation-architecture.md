@@ -802,12 +802,12 @@ foliage generation, and camera shader coordinate updates.
   the Unity provider as installed and active before the first frame, and that
   it is removed at shutdown
 
-CSWUnity shall install the Unity engine by registering `CSW.Unity.GameEngine`
-under the unique provider name `Unity` in the registry of `CSW.GameEngine`
-before the first frame of Play Mode and of a player build, and shall remove
-the registration at shutdown. Adding `com.saab.csw` to a project is therefore
-the engine choice; no other configuration is needed when it is the only
-installed provider.
+CSWUnity shall deliver `CSW.Unity.GameEngine` in `com.saab.csw` and register
+it under the unique provider name `Unity` in the registry provided by
+`CSW.GameEngine` in CSW. It shall register before the first frame of Play
+Mode and of a player build, and remove the registration at shutdown. Adding
+`com.saab.csw` to a project is therefore the engine choice; no other
+configuration is needed when it is the only installed provider.
 
 ### REQ-CSWU-REAL-010: Engine-specific extensions
 
@@ -815,16 +815,32 @@ installed provider.
 - **Kind:** Principle
 - **Milestone:** Unassigned
 - **Use cases:** None
-- **Depends on:** REQ-CSW-API-014, REQ-CSW-ARCH-017, REQ-CSW-ARCH-019
-- **Verification:** Assembly review that the CSW packages contain no
-  engine-specific class and that each extension lives in `com.saab.csw`; test
-  that a generic call gives the same result with and without the extension
+- **Depends on:** REQ-CSW-API-014, REQ-CSW-ARCH-017, REQ-CSW-ARCH-018,
+  REQ-CSW-ARCH-019, REQ-CSWU-REAL-009
+- **Verification:** Build a consumer against only the CSW API and run it in
+  a CSWUnity host to open a map URL through SceneManager, move an Observer
+  and present a View. In a separate PlayMode test, resolve the registered
+  `CSW.Unity.GameEngine` through `CSW.GameEngine`, exercise a Unity-only
+  extension, and verify that the extension is unavailable with another
+  active provider. Check that generic calls behave the same with or without
+  the extension, and that neither the portable consumer nor the CSW
+  packages reference Unity assemblies.
 
-Engine-specific classes, such as `CSW.Unity.Input`, which realizes the generic
-`CSW.Input` of REQ-CSW-API-014 with the Unity Input System, shall be delivered
-in `com.saab.csw` and installed with the engine choice, not in the CSW
-packages. An extension shall not change the meaning of a generic call and is
-not exposed through the CSW MCP gateway (REQ-CSW-ARCH-019).
+External consumers of an application hosted by CSWUnity shall use only the
+CSW API for generic operations, including opening a map by URL, navigation
+and rendering. SceneManager still owns map loading; consumers shall not
+call `CSW.Unity`, reference `UnityEngine` or obtain a native Unity object to
+perform a generic operation.
+
+Only an explicit, in-process extension that needs a capability without a
+generic CSW equivalent may access Unity directly. It shall use
+`CSW.GameEngine` in CSW to discover the active provider, and use
+`CSW.Unity.GameEngine` in CSWUnity only if `Unity` is active. Provider and
+Unity references stay inside that extension; the generic application does
+not depend on it. CSWUnity delivers its engine-specific implementations,
+such as `CSW.Unity.Input` for the Unity Input System, in `com.saab.csw`,
+not in the CSW packages. An extension shall not change the meaning of a
+generic call or be exposed through the CSW MCP gateway (REQ-CSW-ARCH-019).
 
 ## Performance and scalability
 
