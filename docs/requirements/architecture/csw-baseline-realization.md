@@ -143,6 +143,15 @@ separate component `CSW.Unity.NavigationControl` moves `MapControl.Camera`
 through the `CSW.Navigator` of `CSW.Navigation`, which realizes `CSW.Input`
 (REQ-CSW-API-014) and `CSW.MotionModel` (REQ-CSW-API-015).
 
+The generic map control belongs to CSW: the level 1 library `CSW.WorldControl`
+provides `CSW.MapControl`. When it is available, `CSW.Unity.MapControl` shall
+use it for opening, replacing, and clearing maps, map parts, map metadata, and
+the load state, and shall keep only the Unity-specific implementation: the
+Unity component and its lifecycle, the Unity scene that it creates, the
+factories, the presentation modules, and Unity main-thread events. Until then,
+`CSW.Unity.MapControl` keeps the map control locally, as REQ-CSW-API-003
+allows.
+
 ### REQ-CSWU-OE-001: Object and Event realization
 
 - **Status:** Pending

@@ -162,7 +162,7 @@ that control Unity, utilities, and extension methods, shall be declared
 directly in the namespace `CSW.Unity`, so that each class is named
 `CSW.Unity.<ClassName>`, for example `CSW.Unity.Conversion`, and
 the Unity realization of a generic CSW class shall have the same simple name,
-such as `CSW.Unity.Window` for `CSW.Window`. The classes of the StreamingMap
+such as `CSW.Unity.View` for `CSW.View`. The classes of the StreamingMap
 API are declared in the library namespace `CSW.Unity.StreamingMap` as required
 by REQ-CSWU-PKG-010. Their source files shall be under the folder
 `Runtime/CSW.Unity` of the `com.saab.csw` package. Engine-independent CSW
@@ -241,39 +241,12 @@ session to `CSW.Unity.MapControl`.
 - **Kind:** Class
 - **Milestone:** Unassigned
 - **Use cases:** None
-- **Verification:** PlayMode test that opens one on-screen Window with two
-  Views and one offscreen Window, changes the size and the refresh mode of
-  each, reads back the offscreen image, and checks the Unity cameras, viewport
-  regions, aspects, and render targets against the CSW values
+- **Verification:** Not applicable
+- **Superseded by:** [REQ-CSWU-PKG-017](#req-cswu-pkg-017-cswunityview)
 
-The class `CSW.Unity.Window`, in the namespace `CSW.Unity` of
-REQ-CSWU-PKG-008, is the Unity realization of the generic `CSW.Window` of
-REQ-CSW-API-010, named as required by REQ-CSW-API-007. It shall connect the
-window properties and the Views of a `CSW.Window` to Unity rendering. It
-shall:
-
-- realize an on-screen Window on a Unity `Display`, activating the display
-  when needed and applying the size, position, and full-screen mode that the
-  platform allows;
-- realize an offscreen Window as a `RenderTexture` with the requested size,
-  format, and antialiasing, and read back the rendered image without blocking
-  the main thread, for example with `AsyncGPUReadback`;
-- realize each `CSW.View` of REQ-CSW-API-009 in the Window as a Unity `Camera`
-  whose `targetDisplay` or `targetTexture` is the Window, whose `rect` is the
-  viewport region of the View, and whose projection and aspect follow the View
-  and the current Window size;
-- refresh the Window each Unity frame, or only on request from application
-  code by rendering its Cameras explicitly through the active render pipeline;
-- deliver the keyboard and pointer input of an on-screen Window as an input
-  source of REQ-CSW-CV-009, with pointer positions relative to the Window and
-  the View under the pointer; and
-- report the values that Unity actually applies, such as the size, the
-  refresh rate, and the projection of each View.
-
-The realization shall update the Cameras in the same frame in which a Window
-or View property changes, and shall leave Cameras that it did not create
-unchanged. Unity types shall stay in the realization and shall not appear in
-the generic `CSW.Window` API.
+CSW has no separate generic `CSW.Window` class: REQ-CSW-API-010 is superseded
+by REQ-CSW-API-009, in which `CSW.View` owns its render target. The Unity
+realization is `CSW.Unity.View` of REQ-CSWU-PKG-017.
 
 ### REQ-CSWU-PKG-012: CSW.Unity.Position
 
@@ -470,6 +443,117 @@ The StreamingMap API shall only call the registry. The current builders,
 `GeometryBuilder`, `TerrainNodeBuilder`, and `AssetNodeBuilder`, and the node
 kinds that `SceneCommandPump` selects itself, shall move into factories and
 builders of `CSW.Unity`.
+
+### REQ-CSWU-PKG-017: CSW.Unity.View
+
+- **Status:** Pending
+- **Kind:** Class
+- **Milestone:** Unassigned
+- **Use cases:** None
+- **Depends on:** REQ-CSW-API-009, REQ-CSW-ARCH-011, REQ-CSW-ARCH-013
+- **Verification:** PlayMode test that shows two on-screen Views in regions of
+  one display and one offscreen View, changes the size and the refresh mode of
+  each, reads back the offscreen image, and checks the Unity cameras, viewport
+  regions, aspects, and render targets against the CSW values
+
+The class `CSW.Unity.View`, in the namespace `CSW.Unity` of REQ-CSWU-PKG-008,
+is the Unity realization of the generic `CSW.View` of REQ-CSW-API-009, named
+as required by REQ-CSW-API-007. It realizes the View commands that
+`CSW.GameEngine` sends through its buffers (REQ-CSW-ARCH-011) and shall:
+
+- realize each `CSW.View` as a Unity `Camera` whose pose and projection follow
+  the View, whose `rect` is the region of the View, and whose aspect follows
+  the region and the current target size;
+- realize an on-screen render target on a Unity `Display`, activating the
+  display when needed and applying the size, position, and full-screen mode
+  that the platform allows, with `Camera.targetDisplay`;
+- realize an offscreen render target as a `RenderTexture` with the requested
+  size, format, and antialiasing, set as `Camera.targetTexture`, and read back
+  the rendered image without blocking the main thread, for example with
+  `AsyncGPUReadback`;
+- refresh the View each Unity frame, or only on request by rendering its
+  Camera explicitly through the active render pipeline;
+- report the keyboard and pointer input of an on-screen View as input device
+  state, with pointer positions relative to the View; and
+- report the values that Unity actually applies, such as the size, the refresh
+  rate, and the projection.
+
+The realization shall update the Camera in the same frame in which a View
+property changes, and shall leave Cameras that it did not create unchanged.
+Unity types shall stay in the realization and shall not appear in the generic
+`CSW.View` API.
+
+### REQ-CSWU-PKG-018: One-step setup
+
+- **Status:** Pending
+- **Kind:** Mechanism
+- **Milestone:** Unassigned
+- **Use cases:** UC-CSWU-007
+- **Depends on:** REQ-CSW-BUILD-003, REQ-CSWU-PKG-007, REQ-CSWU-PKG-019
+- **Verification:** On a fresh clone on win-x64 and on linux-x64, with only
+  the .NET SDK and the Unity Editor installed, `setup` completes, the project
+  opens without missing packages or assemblies, and a second `setup` run
+  changes no file
+
+`setup.bat` on Windows and `setup.sh` on Linux shall prepare CSWUnity in one
+step. Besides the Unity Editor, the .NET SDK shall be the only prerequisite.
+Setup shall:
+
+- restore the CSW packages with `dotnet restore` for the runtime identifier of
+  the host, win-x64 or linux-x64;
+- reference only the CSW packages that CSWUnity uses, `CSW.Navigation` and
+  `CSW.SceneManager`, later `CSW.GameEngine` and `CSW.WorldControl`, and a
+  GizmoSDK package only where CSWUnity calls it directly; the remaining
+  CSW and GizmoSDK packages come transitively (REQ-CSW-BUILD-003);
+- present the restored assemblies and native libraries to Unity as one
+  generated local UPM dependency package that is not committed; and
+- install into the existing project without changing project settings
+  outside the packages that it owns.
+
+The NuGet stager shall be reduced to these steps, restore, generate and
+verify, without package profiles or cohorts. Target platforms are win-x64 and
+linux-x64 (OD-CSWU-001).
+
+### REQ-CSWU-PKG-019: Package sources and local drop
+
+- **Status:** Pending
+- **Kind:** Mechanism
+- **Milestone:** Unassigned
+- **Use cases:** UC-CSWU-007
+- **Depends on:** REQ-CSW-BUILD-004
+- **Verification:** Restore with and without a local drop; review that the
+  setup report names the source of each CSW and GizmoSDK package; review that
+  no credentials are committed
+
+Setup shall restore through the package source mapping of `nuget.config`:
+`CSW.*`, `csw*`, `Gizmo*`, `gz*` and `Coordinate` from the Saab feeds, and
+every other package from nuget.org. When the local package drop of
+REQ-CSW-BUILD-004 exists, `C:\dev_nugets` on Windows or `~/dev_nugets` on Linux,
+setup shall prefer it, so that CSWUnity can be built against CSW and GizmoSDK
+packages that are not published. Setup shall report the source of each CSW and
+GizmoSDK package. Feed credentials come from the NuGet configuration or the
+credential provider of the user and are never stored in the repository; a
+missing source or a failed authentication shall stop setup with a message
+that names the source.
+
+### REQ-CSWU-PKG-020: Project layout and reference scene
+
+- **Status:** Pending
+- **Kind:** Principle
+- **Milestone:** Unassigned
+- **Use cases:** UC-CSWU-007
+- **Depends on:** REQ-CSW-ARCH-017, REQ-CSWU-PKG-001
+- **Verification:** Repository review of the layout; review that the scripts
+  of the reference scene use only the namespace `CSW`; REQ-CSWU-QUAL-005
+
+The Unity project shall live in `projects/CSWUnity`, renamed from
+`projects/com.saab.map-streamer`, and `com.saab.csw` shall remain a local UPM
+package of that project. The project shall contain the reference scene
+`Assets/Scenes/CSWReference.unity`, which realizes the reference application
+of REQ-CSW-ARCH-017 and whose scripts call only the namespace `CSW`. Its first
+content opens a map and moves a camera through `NavigationControl`; the Player,
+the Observer and two Views follow when `CSW.GameEngine` and
+`CSW.WorldControl` exist.
 
 ## Architectural boundaries
 
@@ -706,6 +790,41 @@ The target design shall provide migration paths for the useful patterns of the
 Unity-traversal implementation that it replaces: node builders, asset
 instancing, object pooling, texture/material sharing, terrain detail shading,
 foliage generation, and camera shader coordinate updates.
+
+### REQ-CSWU-REAL-009: Engine provider registration
+
+- **Status:** Pending
+- **Kind:** Mechanism
+- **Milestone:** Unassigned
+- **Use cases:** None
+- **Depends on:** REQ-CSW-ARCH-012, REQ-CSW-ARCH-018
+- **Verification:** PlayMode test that checks that `CSW.GameEngine` reports
+  the Unity provider as installed and active before the first frame, and that
+  it is removed at shutdown
+
+CSWUnity shall install the Unity engine by registering `CSW.Unity.GameEngine`
+under the unique provider name `Unity` in the registry of `CSW.GameEngine`
+before the first frame of Play Mode and of a player build, and shall remove
+the registration at shutdown. Adding `com.saab.csw` to a project is therefore
+the engine choice; no other configuration is needed when it is the only
+installed provider.
+
+### REQ-CSWU-REAL-010: Engine-specific extensions
+
+- **Status:** Pending
+- **Kind:** Principle
+- **Milestone:** Unassigned
+- **Use cases:** None
+- **Depends on:** REQ-CSW-API-014, REQ-CSW-ARCH-017, REQ-CSW-ARCH-019
+- **Verification:** Assembly review that the CSW packages contain no
+  engine-specific class and that each extension lives in `com.saab.csw`; test
+  that a generic call gives the same result with and without the extension
+
+Engine-specific classes, such as `CSW.Unity.Input`, which realizes the generic
+`CSW.Input` of REQ-CSW-API-014 with the Unity Input System, shall be delivered
+in `com.saab.csw` and installed with the engine choice, not in the CSW
+packages. An extension shall not change the meaning of a generic call and is
+not exposed through the CSW MCP gateway (REQ-CSW-ARCH-019).
 
 ## Performance and scalability
 
@@ -960,6 +1079,24 @@ The package shall include a minimal sample that installs only supported public
 components and assets. The sample shall not contain hidden initialization or
 runtime logic required by consumers.
 
+### REQ-CSWU-QUAL-005: Setup verification
+
+- **Status:** Pending
+- **Kind:** Mechanism
+- **Milestone:** Unassigned
+- **Use cases:** UC-CSWU-007
+- **Depends on:** REQ-CSWU-PKG-018, REQ-CSWU-PKG-020
+- **Verification:** Run `setup` and `setup --test` on win-x64 and linux-x64,
+  once on a working project and once with a removed native library
+
+`setup` shall verify statically that the restored package graph is complete
+for the runtime identifier, that every native library that the CSW packages
+load is present, and that the generated UPM package matches the lock file.
+`setup --test` shall in addition run a Unity batch-mode PlayMode test that
+loads `CSWReference`, opens its map and renders frames, on win-x64 and on
+linux-x64. A failure shall give a non-zero exit code and a message that names
+the missing item.
+
 ## Design Consequences
 
 ### Out of scope
@@ -978,7 +1115,7 @@ unresolved open decision cannot become Accepted.
 
 | ID | Decision needed | Affects |
 | --- | --- | --- |
-| OD-CSWU-001 | Supported Unity versions, target platforms, and render pipelines. | REQ-CSWU-PKG-007, REQ-CSWU-MAP-010, REQ-CSWU-REAL-007 |
+| OD-CSWU-001 | Supported Unity versions, target platforms, and render pipelines. The target platforms win-x64 and linux-x64 were decided on 2026-12-10 (REQ-CSWU-PKG-018); Unity versions and render pipelines remain open. | REQ-CSWU-PKG-007, REQ-CSWU-PKG-018, REQ-CSWU-MAP-010, REQ-CSWU-REAL-007 |
 | OD-CSWU-002 | The first numeric performance profile and representative GZD map. | REQ-CSWU-PERF-001, REQ-CSWU-RENDER-019 |
 | OD-CSWU-003 | Whether optional rendering features ship in one package or separate packages. | REQ-CSWU-PKG-005, REQ-CSWU-REAL-006 |
 | OD-CSWU-004 | The final managed payload representation and lease strategy at the C# SceneManager boundary. | REQ-CSWU-ARCH-007, REQ-CSWU-PERF-006 |

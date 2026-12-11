@@ -32,7 +32,7 @@ The Map Streamer example project in this repository uses:
 `Unity 6000.3.5f2`
 
 This version is recorded in
-`projects/com.saab.map-streamer/ProjectSettings/ProjectVersion.txt` and should
+`projects/CSWUnity/ProjectSettings/ProjectVersion.txt` and should
 be used when opening the existing demo project.
 
 Different Saab projects can have different Unity-version requirements. Always

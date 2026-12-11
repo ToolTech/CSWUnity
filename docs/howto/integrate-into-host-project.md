@@ -90,8 +90,8 @@ second controller that moves `ViewCamera` or another writer of those globals.
 
 ### Run ExampleScene
 
-The package is `com.saab.csw`; the example project still uses the
-`projects\com.saab.map-streamer` directory. Open
+The package is `com.saab.csw`; the example project is
+`projects\CSWUnity`. Open
 `Assets\Scenes\ExampleScene.unity` and enter Play mode; the scene's
 `MapControl` starts streaming in `Start`.
 
